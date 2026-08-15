@@ -12,6 +12,7 @@
 package ac.intave.cloud.protocol.listener;
 
 import ac.intave.cloud.protocol.Packet;
+import ac.intave.cloud.protocol.packets.ServerboundViolation;
 import ac.intave.cloud.protocol.packets.base.ServerboundConfirmEncryption;
 import ac.intave.cloud.protocol.packets.base.ServerboundHello;
 import ac.intave.cloud.protocol.packets.base.ServerboundKeepAlive;
@@ -40,6 +41,8 @@ public interface Serverbound extends PacketListener {
       onPassSample((ServerboundPassSample) packet);
     } else if (packet instanceof ServerboundPlaytime) {
       onPlaytime((ServerboundPlaytime) packet);
+    } else if (packet instanceof ServerboundViolation) {
+      onViolation((ServerboundViolation) packet);
     } else {
       onUncaught(packet);
     }
@@ -74,6 +77,10 @@ public interface Serverbound extends PacketListener {
   }
 
   default void onPlaytime(ServerboundPlaytime packet) {
+
+  }
+
+  default void onViolation(ServerboundViolation packet) {
 
   }
 }
