@@ -23,7 +23,7 @@ final class ServerboundPlayerLoginTest extends PacketSerializationTest {
     byte[] payload = attestedJsonPayload(
       "{\"identity\":{\"uuid\":\"" + PLAYER_UUID
         + "\",\"name\":\"CloudPlayer\",\"netaddr\":\"192.0.2.10\"},"
-        + "\"requestedId\":42}"
+        + "\"requestedId\":42,\"playerVersion\":769,\"serverVersion\":\"1.21.4\"}"
     );
     return fixture(
       SERVERBOUND, "PLAYER_LOGIN", "1", JSON, payload,
@@ -32,8 +32,9 @@ final class ServerboundPlayerLoginTest extends PacketSerializationTest {
         ServerboundPlayerLogin login = (ServerboundPlayerLogin) packet;
         assertIdentity(login.identity());
         assertEquals(42L, login.requestedId());
+        assertEquals(769, login.playerVersion());
+        assertEquals("1.21.4", login.serverVersion());
       }
     );
   }
 }
-

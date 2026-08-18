@@ -23,19 +23,32 @@ import java.io.IOException;
 public final class ServerboundPlayerLogin extends AttestedJsonPacket<Serverbound> {
 	private Identity identity;
 	private long requestedId;
+	private int playerVersion;
+	private String serverVersion;
 
 	public ServerboundPlayerLogin() {
 		super(Direction.SERVERBOUND, "PLAYER_LOGIN", "1");
 	}
 
-	public ServerboundPlayerLogin(Identity identity) {
-		this(identity, -1);
+	public ServerboundPlayerLogin(
+		Identity identity,
+		int playerVersion,
+		String serverVersion
+	) {
+		this(identity, -1, playerVersion, serverVersion);
 	}
 
-	public ServerboundPlayerLogin(Identity identity, long requestedId) {
+	public ServerboundPlayerLogin(
+		Identity identity,
+		long requestedId,
+		int playerVersion,
+		String serverVersion
+	) {
 		this();
 		this.identity = identity;
 		this.requestedId = requestedId;
+		this.playerVersion = playerVersion;
+		this.serverVersion = serverVersion;
 	}
 
 	@Override
@@ -45,6 +58,8 @@ public final class ServerboundPlayerLogin extends AttestedJsonPacket<Serverbound
 			writer.name("identity");
 			identity.serialize(writer);
 			writer.name("requestedId").value(requestedId);
+			writer.name("playerVersion").value(playerVersion);
+			writer.name("serverVersion").value(serverVersion);
 			writer.endObject();
 		} catch (IOException exception) {
 			throw new RuntimeException(exception);
@@ -63,6 +78,12 @@ public final class ServerboundPlayerLogin extends AttestedJsonPacket<Serverbound
 					case "requestedId":
 						requestedId = reader.nextLong();
 						break;
+					case "playerVersion":
+						playerVersion = reader.nextInt();
+						break;
+					case "serverVersion":
+						serverVersion = reader.nextString();
+						break;
 					default:
 						reader.skipValue();
 						break;
@@ -80,5 +101,13 @@ public final class ServerboundPlayerLogin extends AttestedJsonPacket<Serverbound
 
 	public long requestedId() {
 		return requestedId;
+	}
+
+	public int playerVersion() {
+		return playerVersion;
+	}
+
+	public String serverVersion() {
+		return serverVersion;
 	}
 }
