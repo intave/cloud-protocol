@@ -25,6 +25,7 @@ public final class ServerboundViolation extends AttestedJsonPacket<Serverbound> 
   private String message;
   private String details;
   private double addedViolationPoints;
+  private double currentVL;
 
   public ServerboundViolation() {
     super(SERVERBOUND, "VIOLATION", "1");
@@ -36,7 +37,8 @@ public final class ServerboundViolation extends AttestedJsonPacket<Serverbound> 
     String threshold,
     String message,
     String details,
-    double addedViolationPoints
+    double addedViolationPoints,
+    double currentVL
   ) {
     this();
     this.playerId = playerId;
@@ -45,6 +47,7 @@ public final class ServerboundViolation extends AttestedJsonPacket<Serverbound> 
     this.message = message;
     this.details = details;
     this.addedViolationPoints = addedViolationPoints;
+    this.currentVL = currentVL;
   }
 
   @Override
@@ -57,6 +60,7 @@ public final class ServerboundViolation extends AttestedJsonPacket<Serverbound> 
       writer.name("message").value(message);
       writer.name("details").value(details);
       writer.name("addedViolationPoints").value(addedViolationPoints);
+      writer.name("currentVL").value(currentVL);
       writer.endObject();
     } catch (Exception exception) {
       throw new IllegalStateException(
@@ -89,6 +93,9 @@ public final class ServerboundViolation extends AttestedJsonPacket<Serverbound> 
             break;
           case "addedViolationPoints":
             addedViolationPoints = reader.nextDouble();
+            break;
+          case "currentVL":
+            currentVL = reader.nextDouble();
             break;
           default:
             reader.skipValue();
@@ -126,5 +133,9 @@ public final class ServerboundViolation extends AttestedJsonPacket<Serverbound> 
 
   public double addedViolationPoints() {
     return addedViolationPoints;
+  }
+
+  public double currentVL() {
+    return currentVL;
   }
 }

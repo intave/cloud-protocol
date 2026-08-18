@@ -30,7 +30,7 @@ final class ServerboundViolationTest extends PacketSerializationTest {
         + "\"threshold\":\"thresholds\","
         + "\"message\":\"moved incorrectly\","
         + "\"details\":\"offset=1.25\","
-        + "\"addedViolationPoints\":2.5}"
+        + "\"addedViolationPoints\":2.5,\"currentVL\":17.75}"
     );
     return fixture(
       SERVERBOUND, "VIOLATION", "1", JSON, payload,
@@ -43,6 +43,7 @@ final class ServerboundViolationTest extends PacketSerializationTest {
         assertEquals("moved incorrectly", violation.message());
         assertEquals("offset=1.25", violation.details());
         assertEquals(2.5, violation.addedViolationPoints());
+        assertEquals(17.75, violation.currentVL());
       }
     );
   }
@@ -55,7 +56,8 @@ final class ServerboundViolationTest extends PacketSerializationTest {
       "thresholds",
       "moved incorrectly",
       "offset=1.25",
-      2.5
+      2.5,
+      17.75
     );
     AtomicReference<ServerboundViolation> received = new AtomicReference<>();
 
