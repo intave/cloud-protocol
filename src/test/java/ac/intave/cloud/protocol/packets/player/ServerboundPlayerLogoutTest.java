@@ -25,9 +25,8 @@ final class ServerboundPlayerLogoutTest extends PacketSerializationTest {
       SERVERBOUND, "PLAYER_LOGOUT", "1", JSON, payload,
       packet -> {
         assertAttestation(packet);
-        assertEquals(42L, ((ServerboundPlayerLogout) packet).id());
+        assertEquals(42L, ((ServerboundPlayerLogout) packet).playerId());
       }
     );
   }
 }
-

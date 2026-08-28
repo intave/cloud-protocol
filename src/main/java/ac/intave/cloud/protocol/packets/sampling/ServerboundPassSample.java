@@ -22,7 +22,7 @@ import java.util.UUID;
 import static ac.intave.cloud.protocol.Direction.SERVERBOUND;
 
 public final class ServerboundPassSample extends BinaryPacket<Serverbound> {
-  private long id;
+  private long playerId;
   private UUID transmissionId;
   private long sampleSubIndex;
   private ByteBuffer data;
@@ -32,11 +32,11 @@ public final class ServerboundPassSample extends BinaryPacket<Serverbound> {
   }
 
   public ServerboundPassSample(
-    long id, UUID transmissionId,
+    long playerId, UUID transmissionId,
     long sampleSubIndex, ByteBuffer data
   ) {
     super(SERVERBOUND, "PASS_SAMPLE", "1");
-    this.id = id;
+    this.playerId = playerId;
     this.transmissionId = transmissionId;
     this.sampleSubIndex = sampleSubIndex;
     this.data = data;
@@ -45,7 +45,7 @@ public final class ServerboundPassSample extends BinaryPacket<Serverbound> {
   @Override
   public void serialize(DataOutput buffer) {
     try {
-      buffer.writeLong(id);
+      buffer.writeLong(playerId);
       buffer.writeUTF(transmissionId.toString());
       buffer.writeLong(sampleSubIndex);
       byte[] array = data.array();
@@ -59,7 +59,7 @@ public final class ServerboundPassSample extends BinaryPacket<Serverbound> {
   @Override
   public void deserialize(DataInput buffer) {
     try {
-      id = buffer.readLong();
+      playerId = buffer.readLong();
       transmissionId = UUID.fromString(buffer.readUTF());
       sampleSubIndex = buffer.readLong();
       int size = buffer.readInt();
@@ -74,8 +74,13 @@ public final class ServerboundPassSample extends BinaryPacket<Serverbound> {
     }
   }
 
+  public long playerId() {
+    return playerId;
+  }
+
+  @Deprecated
   public long id() {
-    return id;
+    return playerId;
   }
 
   public UUID transmissionId() {

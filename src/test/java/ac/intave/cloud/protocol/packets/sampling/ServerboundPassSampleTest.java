@@ -34,7 +34,7 @@ final class ServerboundPassSampleTest extends PacketSerializationTest {
       packet -> {
         ServerboundPassSample passSample =
           (ServerboundPassSample) packet;
-        assertEquals(42L, passSample.id());
+        assertEquals(42L, passSample.playerId());
         assertEquals(TRANSMISSION_ID, passSample.transmissionId());
         assertEquals(3L, passSample.sampleSubIndex());
         assertArrayEquals(sample, passSample.data().array());
@@ -42,4 +42,3 @@ final class ServerboundPassSampleTest extends PacketSerializationTest {
     );
   }
 }
-

@@ -22,16 +22,16 @@ import java.io.IOException;
 
 public final class ClientboundSetPlayerId extends JsonPacket<Clientbound> {
   private Identity identity;
-  private long id;
+  private long playerId;
 
   public ClientboundSetPlayerId() {
     super(Direction.CLIENTBOUND, "SET_PLAYER_ID", "1");
   }
 
-  public ClientboundSetPlayerId(Identity identity, long id) {
+  public ClientboundSetPlayerId(Identity identity, long playerId) {
     this();
     this.identity = identity;
-    this.id = id;
+    this.playerId = playerId;
   }
 
   @Override
@@ -40,7 +40,7 @@ public final class ClientboundSetPlayerId extends JsonPacket<Clientbound> {
       writer.beginObject();
       writer.name("identity");
       identity.serialize(writer);
-      writer.name("cloudid").value(id);
+      writer.name("cloudid").value(playerId);
       writer.endObject();
     } catch (IOException exception) {
       throw new RuntimeException(exception);
@@ -57,7 +57,7 @@ public final class ClientboundSetPlayerId extends JsonPacket<Clientbound> {
             identity = Identity.from(reader);
             break;
           case "cloudid":
-            id = reader.nextLong();
+            playerId = reader.nextLong();
             break;
           default:
             reader.skipValue();
@@ -74,7 +74,12 @@ public final class ClientboundSetPlayerId extends JsonPacket<Clientbound> {
     return identity;
   }
 
+  public long playerId() {
+    return playerId;
+  }
+
+  @Deprecated
   public long id() {
-    return id;
+    return playerId;
   }
 }

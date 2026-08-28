@@ -20,7 +20,7 @@ import static com.google.gson.stream.JsonToken.NAME;
 import static ac.intave.cloud.protocol.Direction.CLIENTBOUND;
 
 public final class ClientboundViolation extends JsonPacket<Clientbound> {
-  private long id;
+  private long playerId;
   private String check;
   private String threshold;
   private String message;
@@ -31,9 +31,16 @@ public final class ClientboundViolation extends JsonPacket<Clientbound> {
     super(CLIENTBOUND, "VIOLATION", "1");
   }
 
-  public ClientboundViolation(long id, String check, String threshold, String message, String details, int vl) {
+  public ClientboundViolation(
+    long playerId,
+    String check,
+    String threshold,
+    String message,
+    String details,
+    int vl
+  ) {
     super(CLIENTBOUND, "VIOLATION", "1");
-    this.id = id;
+    this.playerId = playerId;
     this.check = check;
     this.threshold = threshold;
     this.message = message;
@@ -45,7 +52,7 @@ public final class ClientboundViolation extends JsonPacket<Clientbound> {
   public void serialize(JsonWriter writer) {
     try {
       writer.beginObject();
-      writer.name("id").value(id);
+      writer.name("id").value(playerId);
       writer.name("check").value(check);
       writer.name("threshold").value(threshold);
       writer.name("message").value(message);
@@ -67,7 +74,7 @@ public final class ClientboundViolation extends JsonPacket<Clientbound> {
         while (reader.peek() == NAME) {
           switch (reader.nextName()) {
             case "id":
-              id = reader.nextLong();
+              playerId = reader.nextLong();
               break;
             case "check":
               check = reader.nextString();
@@ -96,8 +103,13 @@ public final class ClientboundViolation extends JsonPacket<Clientbound> {
     }
   }
 
+  public long playerId() {
+    return playerId;
+  }
+
+  @Deprecated
   public long id() {
-    return id;
+    return playerId;
   }
 
   public String check() {

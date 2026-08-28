@@ -21,7 +21,7 @@ import java.io.IOException;
 import java.util.UUID;
 
 public final class ClientboundSetSamplingState extends JsonPacket<Clientbound> {
-	private long id;
+	private long playerId;
 	private SamplingState newState;
 	private UUID transmissionId;
 
@@ -34,9 +34,9 @@ public final class ClientboundSetSamplingState extends JsonPacket<Clientbound> {
 		this.transmissionId = transmissionId;
 	}
 
-	public ClientboundSetSamplingState(long id, SamplingState newState, UUID transmissionId) {
+	public ClientboundSetSamplingState(long playerId, SamplingState newState, UUID transmissionId) {
 		this(transmissionId);
-		this.id = id;
+		this.playerId = playerId;
 		this.newState = newState;
 	}
 
@@ -44,7 +44,7 @@ public final class ClientboundSetSamplingState extends JsonPacket<Clientbound> {
 	public void serialize(JsonWriter writer) {
 		try {
 			writer.beginObject();
-			writer.name("id").value(id);
+			writer.name("id").value(playerId);
 			writer.name("state").value(newState.name());
 			writer.name("transmissionId").value(transmissionId.toString());
 			writer.endObject();
@@ -60,7 +60,7 @@ public final class ClientboundSetSamplingState extends JsonPacket<Clientbound> {
 			while (reader.hasNext()) {
 				switch (reader.nextName()) {
 					case "id":
-						id = reader.nextLong();
+						playerId = reader.nextLong();
 						break;
 					case "state":
 						newState = SamplingState.valueOf(reader.nextString());
@@ -79,8 +79,13 @@ public final class ClientboundSetSamplingState extends JsonPacket<Clientbound> {
 		}
 	}
 
+	public long playerId() {
+		return playerId;
+	}
+
+	@Deprecated
 	public long id() {
-		return id;
+		return playerId;
 	}
 
 	public UUID transmissionId() {

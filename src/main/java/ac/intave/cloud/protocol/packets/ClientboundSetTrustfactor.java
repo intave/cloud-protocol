@@ -19,16 +19,16 @@ import ac.intave.cloud.protocol.JsonPacket;
 import ac.intave.cloud.protocol.listener.Clientbound;
 
 public final class ClientboundSetTrustfactor extends JsonPacket<Clientbound> {
-  private long id;
+  private long playerId;
   private String trustFactor;
 
   public ClientboundSetTrustfactor() {
     super(Direction.CLIENTBOUND, "SET_TRUSTFACTOR", "1");
   }
 
-  public ClientboundSetTrustfactor(long id, String trustFactor) {
+  public ClientboundSetTrustfactor(long playerId, String trustFactor) {
     this();
-    this.id = id;
+    this.playerId = playerId;
     this.trustFactor = trustFactor;
   }
 
@@ -36,7 +36,7 @@ public final class ClientboundSetTrustfactor extends JsonPacket<Clientbound> {
   public void serialize(JsonWriter writer) {
     try {
       writer.beginObject();
-      writer.name("id").value(id);
+      writer.name("id").value(playerId);
       writer.name("factor").value(trustFactor);
       writer.endObject();
     } catch (Exception e) {
@@ -51,7 +51,7 @@ public final class ClientboundSetTrustfactor extends JsonPacket<Clientbound> {
       while (reader.peek() == JsonToken.NAME) {
         switch (reader.nextName()) {
           case "id":
-            id = reader.nextLong();
+            playerId = reader.nextLong();
             break;
           case "factor":
             trustFactor = reader.nextString();
@@ -67,8 +67,13 @@ public final class ClientboundSetTrustfactor extends JsonPacket<Clientbound> {
     }
   }
 
+  public long playerId() {
+    return playerId;
+  }
+
+  @Deprecated
   public long id() {
-    return id;
+    return playerId;
   }
 
   public String trustFactor() {

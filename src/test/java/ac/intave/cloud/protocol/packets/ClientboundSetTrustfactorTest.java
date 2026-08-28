@@ -24,10 +24,9 @@ final class ClientboundSetTrustfactorTest extends PacketSerializationTest {
       packet -> {
         ClientboundSetTrustfactor trustfactor =
           (ClientboundSetTrustfactor) packet;
-        assertEquals(42L, trustfactor.id());
+        assertEquals(42L, trustfactor.playerId());
         assertEquals("YELLOW", trustfactor.trustFactor());
       }
     );
   }
 }
-

@@ -20,22 +20,22 @@ import ac.intave.cloud.protocol.listener.Serverbound;
 import java.io.IOException;
 
 public final class ServerboundPlayerLogout extends AttestedJsonPacket<Serverbound> {
-	private long id;
+	private long playerId;
 
 	public ServerboundPlayerLogout() {
 		super(Direction.SERVERBOUND, "PLAYER_LOGOUT", "1");
 	}
 
-	public ServerboundPlayerLogout(long id) {
+	public ServerboundPlayerLogout(long playerId) {
 		this();
-		this.id = id;
+		this.playerId = playerId;
 	}
 
 	@Override
 	public void serializeAttested(JsonWriter writer) {
 		try {
 			writer.beginObject();
-			writer.name("id").value(id);
+			writer.name("id").value(playerId);
 			writer.endObject();
 		} catch (IOException exception) {
 			throw new RuntimeException(exception);
@@ -49,7 +49,7 @@ public final class ServerboundPlayerLogout extends AttestedJsonPacket<Serverboun
 			while (reader.hasNext()) {
 				switch (reader.nextName()) {
 					case "id":
-						id = reader.nextLong();
+						playerId = reader.nextLong();
 						break;
 					default:
 						reader.skipValue();
@@ -62,7 +62,12 @@ public final class ServerboundPlayerLogout extends AttestedJsonPacket<Serverboun
 		}
 	}
 
+	public long playerId() {
+		return playerId;
+	}
+
+	@Deprecated
 	public long id() {
-		return id;
+		return playerId;
 	}
 }

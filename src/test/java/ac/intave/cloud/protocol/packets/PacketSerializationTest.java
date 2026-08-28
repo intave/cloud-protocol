@@ -29,6 +29,7 @@ public abstract class PacketSerializationTest {
 	protected static final UUID TRANSMISSION_ID = UUID.fromString("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
 	protected static final UUID IDEMPOTENCY_TOKEN = UUID.fromString("00000000-0000-0000-0000-000000000001");
 	protected static final UUID REQUEST_ID = UUID.fromString("00000000-0000-0000-0000-000000000002");
+	protected static final UUID REQUEST_UUID = UUID.fromString("00000000-0000-0000-0000-000000000003");
 	protected static final long KEEP_ALIVE_TIME = 1_723_456_789_012L;
 
 	protected abstract PacketFixture fixture();
@@ -189,4 +190,3 @@ public abstract class PacketSerializationTest {
 		}
 	}
 }
-

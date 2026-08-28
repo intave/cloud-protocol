@@ -24,7 +24,7 @@ public final class ServerboundPassPhysicsRecording extends BinaryPacket<Serverbo
 	public static final int MAX_CHUNK_BYTES = 64 * 1024;
 	private static final int MAX_CHUNK_COUNT = 4096;
 
-	private long id;
+	private long playerId;
 	private UUID recordingId;
 	private int frameCount;
 	private int clientProtocolVersion;
@@ -42,7 +42,7 @@ public final class ServerboundPassPhysicsRecording extends BinaryPacket<Serverbo
 	}
 
 	public ServerboundPassPhysicsRecording(
-		long id,
+		long playerId,
 		UUID recordingId,
 		int frameCount,
 		int clientProtocolVersion,
@@ -56,7 +56,7 @@ public final class ServerboundPassPhysicsRecording extends BinaryPacket<Serverbo
 		byte[] data
 	) {
 		this();
-		this.id = id;
+		this.playerId = playerId;
 		this.recordingId = recordingId;
 		this.frameCount = frameCount;
 		this.clientProtocolVersion = clientProtocolVersion;
@@ -73,7 +73,7 @@ public final class ServerboundPassPhysicsRecording extends BinaryPacket<Serverbo
 	@Override
 	public void serialize(DataOutput output) {
 		try {
-			output.writeLong(id);
+			output.writeLong(playerId);
 			writeUuid(output, recordingId);
 			output.writeInt(frameCount);
 			output.writeInt(clientProtocolVersion);
@@ -94,7 +94,7 @@ public final class ServerboundPassPhysicsRecording extends BinaryPacket<Serverbo
 	@Override
 	public void deserialize(DataInput input) {
 		try {
-			id = input.readLong();
+			playerId = input.readLong();
 			recordingId = readUuid(input);
 			frameCount = input.readInt();
 			clientProtocolVersion = input.readInt();
@@ -133,8 +133,13 @@ public final class ServerboundPassPhysicsRecording extends BinaryPacket<Serverbo
 		return new UUID(input.readLong(), input.readLong());
 	}
 
+	public long playerId() {
+		return playerId;
+	}
+
+	@Deprecated
 	public long id() {
-		return id;
+		return playerId;
 	}
 
 	public UUID recordingId() {

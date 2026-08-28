@@ -49,7 +49,7 @@ final class ServerboundPassPhysicsRecordingTest extends PacketSerializationTest 
 			packet -> {
 				ServerboundPassPhysicsRecording physics =
 					(ServerboundPassPhysicsRecording) packet;
-				assertEquals(42L, physics.id());
+				assertEquals(42L, physics.playerId());
 				assertEquals(recordingId, physics.recordingId());
 				assertEquals(0, physics.frameCount());
 				assertEquals(765, physics.clientProtocolVersion());
@@ -65,4 +65,3 @@ final class ServerboundPassPhysicsRecordingTest extends PacketSerializationTest 
 		);
 	}
 }
-

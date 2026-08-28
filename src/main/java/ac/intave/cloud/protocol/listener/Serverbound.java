@@ -12,13 +12,25 @@
 package ac.intave.cloud.protocol.listener;
 
 import ac.intave.cloud.protocol.Packet;
+import ac.intave.cloud.protocol.packets.ServerboundCommand;
+import ac.intave.cloud.protocol.packets.ServerboundRequestTrustfactor;
 import ac.intave.cloud.protocol.packets.ServerboundViolation;
 import ac.intave.cloud.protocol.packets.base.ServerboundConfirmEncryption;
+import ac.intave.cloud.protocol.packets.base.ServerboundDiagnosticsResponse;
+import ac.intave.cloud.protocol.packets.base.ServerboundEnvironmentResponse;
 import ac.intave.cloud.protocol.packets.base.ServerboundHello;
+import ac.intave.cloud.protocol.packets.base.ServerboundIncidentIdRequest;
 import ac.intave.cloud.protocol.packets.base.ServerboundKeepAlive;
+import ac.intave.cloud.protocol.packets.base.ServerboundSendObject;
+import ac.intave.cloud.protocol.packets.base.ServerboundSendObjectList;
+import ac.intave.cloud.protocol.packets.player.ServerboundPacketLog;
+import ac.intave.cloud.protocol.packets.player.ServerboundPlayerKeepAlive;
+import ac.intave.cloud.protocol.packets.player.ServerboundPlayerKicked;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlayerLogin;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlayerLogout;
+import ac.intave.cloud.protocol.packets.player.ServerboundPlayerPermissions;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlaytime;
+import ac.intave.cloud.protocol.packets.player.ServerboundRequestPlaytime;
 import ac.intave.cloud.protocol.packets.sampling.ServerboundPassPhysicsRecording;
 import ac.intave.cloud.protocol.packets.sampling.ServerboundPassSample;
 
@@ -27,6 +39,8 @@ public interface Serverbound extends PacketListener {
   default void onSelect(Packet<?> packet) {
     if (packet instanceof ServerboundConfirmEncryption) {
       onConfirmEncryption((ServerboundConfirmEncryption)packet);
+    } else if (packet instanceof ServerboundCommand) {
+      onCommand((ServerboundCommand) packet);
     } else if (packet instanceof ServerboundHello) {
       onHello((ServerboundHello)packet);
     } else if (packet instanceof ServerboundKeepAlive) {
@@ -35,14 +49,36 @@ public interface Serverbound extends PacketListener {
       onPlayerLogin((ServerboundPlayerLogin) packet);
     } else if (packet instanceof ServerboundPlayerLogout) {
       onPlayerLogout((ServerboundPlayerLogout) packet);
+    } else if (packet instanceof ServerboundPlayerKeepAlive) {
+      onPlayerKeepAlive((ServerboundPlayerKeepAlive) packet);
     } else if (packet instanceof ServerboundPassPhysicsRecording) {
       onPassPhysicsRecording((ServerboundPassPhysicsRecording) packet);
     } else if (packet instanceof ServerboundPassSample) {
       onPassSample((ServerboundPassSample) packet);
+    } else if (packet instanceof ServerboundPacketLog) {
+      onPacketLog((ServerboundPacketLog) packet);
     } else if (packet instanceof ServerboundPlaytime) {
       onPlaytime((ServerboundPlaytime) packet);
+    } else if (packet instanceof ServerboundRequestPlaytime) {
+      onRequestPlaytime((ServerboundRequestPlaytime) packet);
+    } else if (packet instanceof ServerboundRequestTrustfactor) {
+      onRequestTrustfactor((ServerboundRequestTrustfactor) packet);
     } else if (packet instanceof ServerboundViolation) {
       onViolation((ServerboundViolation) packet);
+    } else if (packet instanceof ServerboundPlayerPermissions) {
+      onPlayerPermissions((ServerboundPlayerPermissions) packet);
+    } else if (packet instanceof ServerboundEnvironmentResponse) {
+      onEnvironmentResponse((ServerboundEnvironmentResponse) packet);
+    } else if (packet instanceof ServerboundDiagnosticsResponse) {
+      onDiagnosticsResponse((ServerboundDiagnosticsResponse) packet);
+    } else if (packet instanceof ServerboundIncidentIdRequest) {
+      onIncidentIdRequest((ServerboundIncidentIdRequest) packet);
+    } else if (packet instanceof ServerboundPlayerKicked) {
+      onPlayerKicked((ServerboundPlayerKicked) packet);
+    } else if (packet instanceof ServerboundSendObject) {
+      onSendObject((ServerboundSendObject) packet);
+    } else if (packet instanceof ServerboundSendObjectList) {
+      onSendObjectList((ServerboundSendObjectList) packet);
     } else {
       onUncaught(packet);
     }
@@ -53,6 +89,10 @@ public interface Serverbound extends PacketListener {
   }
 
   default void onConfirmEncryption(ServerboundConfirmEncryption packet) {
+
+  }
+
+  default void onCommand(ServerboundCommand packet) {
 
   }
 
@@ -68,6 +108,10 @@ public interface Serverbound extends PacketListener {
 
   }
 
+  default void onPlayerKeepAlive(ServerboundPlayerKeepAlive packet) {
+
+  }
+
   default void onPassPhysicsRecording(ServerboundPassPhysicsRecording packet) {
 
   }
@@ -76,11 +120,51 @@ public interface Serverbound extends PacketListener {
 
   }
 
+  default void onPacketLog(ServerboundPacketLog packet) {
+
+  }
+
   default void onPlaytime(ServerboundPlaytime packet) {
 
   }
 
+  default void onRequestPlaytime(ServerboundRequestPlaytime packet) {
+
+  }
+
+  default void onRequestTrustfactor(ServerboundRequestTrustfactor packet) {
+
+  }
+
   default void onViolation(ServerboundViolation packet) {
+
+  }
+
+  default void onPlayerPermissions(ServerboundPlayerPermissions packet) {
+
+  }
+
+  default void onEnvironmentResponse(ServerboundEnvironmentResponse packet) {
+
+  }
+
+  default void onDiagnosticsResponse(ServerboundDiagnosticsResponse packet) {
+
+  }
+
+  default void onIncidentIdRequest(ServerboundIncidentIdRequest packet) {
+
+  }
+
+  default void onPlayerKicked(ServerboundPlayerKicked packet) {
+
+  }
+
+  default void onSendObject(ServerboundSendObject packet) {
+
+  }
+
+  default void onSendObjectList(ServerboundSendObjectList packet) {
 
   }
 }

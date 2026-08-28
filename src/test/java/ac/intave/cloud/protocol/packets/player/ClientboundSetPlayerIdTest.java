@@ -31,9 +31,8 @@ final class ClientboundSetPlayerIdTest extends PacketSerializationTest {
         ClientboundSetPlayerId setPlayerId =
           (ClientboundSetPlayerId) packet;
         assertIdentity(setPlayerId.identity());
-        assertEquals(42L, setPlayerId.id());
+        assertEquals(42L, setPlayerId.playerId());
       }
     );
   }
 }
-

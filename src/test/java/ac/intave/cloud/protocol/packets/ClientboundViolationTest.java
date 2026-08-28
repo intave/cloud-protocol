@@ -27,7 +27,7 @@ final class ClientboundViolationTest extends PacketSerializationTest {
       CLIENTBOUND, "VIOLATION", "1", JSON, payload,
       packet -> {
         ClientboundViolation violation = (ClientboundViolation) packet;
-        assertEquals(42L, violation.id());
+        assertEquals(42L, violation.playerId());
         assertEquals("speed", violation.check());
         assertEquals("cloud", violation.threshold());
         assertEquals("moved too quickly", violation.message());
@@ -37,4 +37,3 @@ final class ClientboundViolationTest extends PacketSerializationTest {
     );
   }
 }
-

@@ -30,7 +30,7 @@ final class ClientboundSetSamplingStateTest
       packet -> {
         ClientboundSetSamplingState state =
           (ClientboundSetSamplingState) packet;
-        assertEquals(42L, state.id());
+        assertEquals(42L, state.playerId());
         assertEquals(
           ClientboundSetSamplingState.SamplingState.START,
           state.newState()
@@ -40,4 +40,3 @@ final class ClientboundSetSamplingStateTest
     );
   }
 }
-

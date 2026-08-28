@@ -14,14 +14,20 @@ package ac.intave.cloud.protocol;
 import com.google.common.collect.Maps;
 import ac.intave.cloud.protocol.listener.Clientbound;
 import ac.intave.cloud.protocol.listener.Serverbound;
-import ac.intave.cloud.protocol.packets.ClientboundCombatModifier;
+import ac.intave.cloud.protocol.packets.ClientboundMitigation;
 import ac.intave.cloud.protocol.packets.ClientboundSetTrustfactor;
 import ac.intave.cloud.protocol.packets.ClientboundViolation;
+import ac.intave.cloud.protocol.packets.ServerboundCommand;
 import ac.intave.cloud.protocol.packets.ServerboundReport;
+import ac.intave.cloud.protocol.packets.ServerboundRequestTrustfactor;
 import ac.intave.cloud.protocol.packets.ServerboundViolation;
 import ac.intave.cloud.protocol.packets.base.*;
+import ac.intave.cloud.protocol.packets.player.ClientboundSetPacketLoggingState;
+import ac.intave.cloud.protocol.packets.player.ServerboundPacketLog;
 import ac.intave.cloud.protocol.packets.player.*;
+import ac.intave.cloud.protocol.packets.sampling.ClientboundSetSamplingBufferSize;
 import ac.intave.cloud.protocol.packets.sampling.ClientboundSetSamplingState;
+import ac.intave.cloud.protocol.packets.sampling.ClientboundSampleReceipt;
 import ac.intave.cloud.protocol.packets.sampling.ServerboundPassSample;
 import ac.intave.cloud.protocol.packets.sampling.ServerboundPassPhysicsRecording;
 
@@ -38,26 +44,52 @@ public final class PacketRegistry {
   static {
     registerClientbound(ClientboundConfirmAttestations.class);
     registerClientbound(ClientboundDisconnect.class);
-    registerClientbound(ClientboundCombatModifier.class);
+    registerClientbound(ClientboundMitigation.class);
     registerClientbound(ClientboundHello.class);
     registerClientbound(ClientboundSendMessage.class);
+    registerClientbound(ClientboundSendActionbar.class);
     registerClientbound(ClientboundSetTrustfactor.class);
     registerClientbound(ClientboundViolation.class);
     registerClientbound(ClientboundKeepAlive.class);
+    registerClientbound(ClientboundSetSamplingBufferSize.class);
     registerClientbound(ClientboundSetSamplingState.class);
+    registerClientbound(ClientboundSampleReceipt.class);
+    registerClientbound(ClientboundSetPacketLoggingState.class);
     registerClientbound(ClientboundSetPlayerId.class);
     registerClientbound(ClientboundClarifyUnknownPlayerId.class);
+    registerClientbound(ClientboundRespondPlaytime.class);
+    registerClientbound(ClientboundRequestPermissions.class);
+    registerClientbound(ClientboundEnvironmentRequest.class);
+    registerClientbound(ClientboundDiagnosticsRequest.class);
+    registerClientbound(ClientboundIncidentIdResponse.class);
+    registerClientbound(ClientboundKickPlayer.class);
+    registerClientbound(ClientboundPutObject.class);
+    registerClientbound(ClientboundEraseObject.class);
+    registerClientbound(ClientboundGetObject.class);
+    registerClientbound(ClientboundListObjects.class);
 
     registerServerbound(ServerboundConfirmEncryption.class);
+    registerServerbound(ServerboundCommand.class);
     registerServerbound(ServerboundReport.class);
     registerServerbound(ServerboundViolation.class);
     registerServerbound(ServerboundHello.class);
     registerServerbound(ServerboundPassPhysicsRecording.class);
     registerServerbound(ServerboundPassSample.class);
+    registerServerbound(ServerboundPacketLog.class);
     registerServerbound(ServerboundPlayerLogin.class);
     registerServerbound(ServerboundPlayerLogout.class);
+    registerServerbound(ServerboundPlayerKeepAlive.class);
     registerServerbound(ServerboundKeepAlive.class);
     registerServerbound(ServerboundPlaytime.class);
+    registerServerbound(ServerboundRequestPlaytime.class);
+    registerServerbound(ServerboundRequestTrustfactor.class);
+    registerServerbound(ServerboundPlayerPermissions.class);
+    registerServerbound(ServerboundEnvironmentResponse.class);
+    registerServerbound(ServerboundDiagnosticsResponse.class);
+    registerServerbound(ServerboundIncidentIdRequest.class);
+    registerServerbound(ServerboundPlayerKicked.class);
+    registerServerbound(ServerboundSendObject.class);
+    registerServerbound(ServerboundSendObjectList.class);
   }
   
   private static void registerClientbound(Class<? extends Packet<?>> packetClass) {
