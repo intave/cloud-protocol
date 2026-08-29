@@ -58,6 +58,7 @@ public final class PacketRegistry {
     registerClientbound(ClientboundSetPlayerId.class);
     registerClientbound(ClientboundClarifyUnknownPlayerId.class);
     registerClientbound(ClientboundRespondPlaytime.class);
+    registerClientbound(ClientboundViolationHistoryResponse.class);
     registerClientbound(ClientboundRequestPermissions.class);
     registerClientbound(ClientboundEnvironmentRequest.class);
     registerClientbound(ClientboundDiagnosticsRequest.class);
@@ -82,6 +83,7 @@ public final class PacketRegistry {
     registerServerbound(ServerboundKeepAlive.class);
     registerServerbound(ServerboundPlaytime.class);
     registerServerbound(ServerboundRequestPlaytime.class);
+    registerServerbound(ServerboundViolationHistoryRequest.class);
     registerServerbound(ServerboundRequestTrustfactor.class);
     registerServerbound(ServerboundPlayerPermissions.class);
     registerServerbound(ServerboundEnvironmentResponse.class);

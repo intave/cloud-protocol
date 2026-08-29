@@ -14,16 +14,21 @@ package ac.intave.cloud.protocol.packets.player;
 import ac.intave.cloud.protocol.Direction;
 import ac.intave.cloud.protocol.JsonPacket;
 import ac.intave.cloud.protocol.listener.Clientbound;
+import ac.intave.cloud.protocol.packets.player.playtime.PlaytimeOfDay;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
+
 public final class ClientboundRespondPlaytime extends JsonPacket<Clientbound> {
+  public static final int MAX_DAYS = 90;
+
   private long playerId;
-  private long activeTicks;
-  private long passiveTicks;
+  private PlaytimeOfDay[] playtimeOfDay;
   private UUID requestUuid;
 
   public ClientboundRespondPlaytime() {
@@ -32,14 +37,12 @@ public final class ClientboundRespondPlaytime extends JsonPacket<Clientbound> {
 
   public ClientboundRespondPlaytime(
     long playerId,
-    long activeTicks,
-    long passiveTicks,
+    PlaytimeOfDay[] playtimeOfDay,
     UUID requestUuid
   ) {
     this();
     this.playerId = playerId;
-    this.activeTicks = activeTicks;
-    this.passiveTicks = passiveTicks;
+    this.playtimeOfDay = playtimeOfDay;
     this.requestUuid = requestUuid;
   }
 
@@ -48,8 +51,14 @@ public final class ClientboundRespondPlaytime extends JsonPacket<Clientbound> {
     try {
       writer.beginObject();
       writer.name("playerId").value(playerId);
-      writer.name("activeTicks").value(activeTicks);
-      writer.name("passiveTicks").value(passiveTicks);
+      writer.name("playtimeOfDay");
+      writer.beginArray();
+      if (playtimeOfDay != null) {
+        for (PlaytimeOfDay batch : playtimeOfDay) {
+          batch.serialize(writer);
+        }
+      }
+      writer.endArray();
       writer.name("requestUuid").value(requestUuid.toString());
       writer.endObject();
     } catch (IOException exception) {
@@ -66,11 +75,19 @@ public final class ClientboundRespondPlaytime extends JsonPacket<Clientbound> {
           case "playerId":
             playerId = reader.nextLong();
             break;
-          case "activeTicks":
-            activeTicks = reader.nextLong();
-            break;
-          case "passiveTicks":
-            passiveTicks = reader.nextLong();
+          case "playtimeOfDay":
+            List<PlaytimeOfDay> batches = new ArrayList<>(MAX_DAYS);
+            reader.beginArray();
+            while (reader.hasNext()) {
+              batches.add(PlaytimeOfDay.deserialize(reader));
+            }
+            reader.endArray();
+            if (batches.size() > MAX_DAYS) {
+              throw new IllegalStateException(
+                "playtimeOfDay must not contain more than " + MAX_DAYS + " entries"
+              );
+            }
+            playtimeOfDay = batches.toArray(new PlaytimeOfDay[0]);
             break;
           case "requestUuid":
             requestUuid = UUID.fromString(reader.nextString());
@@ -90,12 +107,8 @@ public final class ClientboundRespondPlaytime extends JsonPacket<Clientbound> {
     return playerId;
   }
 
-  public long activeTicks() {
-    return activeTicks;
-  }
-
-  public long passiveTicks() {
-    return passiveTicks;
+  public PlaytimeOfDay[] playtimeOfDay() {
+    return playtimeOfDay;
   }
 
   public UUID requestUuid() {

@@ -13,6 +13,7 @@ package ac.intave.cloud.protocol.packets.player;
 
 import ac.intave.cloud.protocol.listener.Clientbound;
 import ac.intave.cloud.protocol.packets.PacketSerializationTest;
+import ac.intave.cloud.protocol.packets.player.playtime.PlaytimeOfDay;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.atomic.AtomicReference;
@@ -26,8 +27,10 @@ final class ClientboundRespondPlaytimeTest extends PacketSerializationTest {
   @Override
   protected PacketFixture fixture() {
     byte[] payload = jsonPayload(
-      "{\"playerId\":42,\"activeTicks\":12000,\"passiveTicks\":3000,"
-        + "\"requestUuid\":\"" + REQUEST_UUID + "\"}"
+      "{\"playerId\":42,\"playtimeOfDay\":["
+        + "{\"date\":\"2026-08-28\",\"activeTicks\":12000,\"passiveTicks\":3000},"
+        + "{\"date\":\"2026-08-29\",\"activeTicks\":700,\"passiveTicks\":120}"
+        + "],\"requestUuid\":\"" + REQUEST_UUID + "\"}"
     );
     return fixture(
       CLIENTBOUND, "RESPOND_PLAYTIME", "1", JSON, payload,
@@ -35,8 +38,13 @@ final class ClientboundRespondPlaytimeTest extends PacketSerializationTest {
         ClientboundRespondPlaytime response =
           (ClientboundRespondPlaytime) packet;
         assertEquals(42L, response.playerId());
-        assertEquals(12_000L, response.activeTicks());
-        assertEquals(3_000L, response.passiveTicks());
+        assertEquals(2, response.playtimeOfDay().length);
+        assertEquals("2026-08-28", response.playtimeOfDay()[0].date());
+        assertEquals(12_000L, response.playtimeOfDay()[0].activeTicks());
+        assertEquals(3_000L, response.playtimeOfDay()[0].passiveTicks());
+        assertEquals("2026-08-29", response.playtimeOfDay()[1].date());
+        assertEquals(700L, response.playtimeOfDay()[1].activeTicks());
+        assertEquals(120L, response.playtimeOfDay()[1].passiveTicks());
         assertEquals(REQUEST_UUID, response.requestUuid());
       }
     );
@@ -45,7 +53,14 @@ final class ClientboundRespondPlaytimeTest extends PacketSerializationTest {
   @Test
   void dispatchesToRespondPlaytimeListener() {
     ClientboundRespondPlaytime response =
-      new ClientboundRespondPlaytime(42L, 12_000L, 3_000L, REQUEST_UUID);
+      new ClientboundRespondPlaytime(
+        42L,
+        new PlaytimeOfDay[] {
+          new PlaytimeOfDay("2026-08-28", 12_000L, 3_000L),
+          new PlaytimeOfDay("2026-08-29", 700L, 120L)
+        },
+        REQUEST_UUID
+      );
     AtomicReference<ClientboundRespondPlaytime> dispatched =
       new AtomicReference<>();
 

@@ -31,6 +31,7 @@ import ac.intave.cloud.protocol.packets.player.ClientboundClarifyUnknownPlayerId
 import ac.intave.cloud.protocol.packets.player.ClientboundKickPlayer;
 import ac.intave.cloud.protocol.packets.player.ClientboundRequestPermissions;
 import ac.intave.cloud.protocol.packets.player.ClientboundRespondPlaytime;
+import ac.intave.cloud.protocol.packets.player.ClientboundViolationHistoryResponse;
 import ac.intave.cloud.protocol.packets.player.ClientboundSendActionbar;
 import ac.intave.cloud.protocol.packets.player.ClientboundSendMessage;
 import ac.intave.cloud.protocol.packets.player.ClientboundSetPlayerId;
@@ -74,6 +75,8 @@ public interface Clientbound extends PacketListener {
       onSendActionbar((ClientboundSendActionbar) packet);
     } else if (packet instanceof ClientboundRespondPlaytime) {
       onRespondPlaytime((ClientboundRespondPlaytime) packet);
+    } else if (packet instanceof ClientboundViolationHistoryResponse) {
+      onViolationHistoryResponse((ClientboundViolationHistoryResponse) packet);
     } else if (packet instanceof ClientboundRequestPermissions) {
       onRequestPermissions((ClientboundRequestPermissions) packet);
     } else if (packet instanceof ClientboundEnvironmentRequest) {
@@ -158,6 +161,10 @@ public interface Clientbound extends PacketListener {
   }
 
   default void onRespondPlaytime(ClientboundRespondPlaytime packet) {
+    onUncaught(packet);
+  }
+
+  default void onViolationHistoryResponse(ClientboundViolationHistoryResponse packet) {
     onUncaught(packet);
   }
 
