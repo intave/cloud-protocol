@@ -20,6 +20,8 @@ import ac.intave.cloud.protocol.packets.PacketSerializationTest;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -50,9 +52,9 @@ final class ServerboundEnvironmentResponseTest extends PacketSerializationTest {
       attestedJsonPayload(
         "{\"serverVersion\":\"1.21.4\",\"plugins\":["
           + "{\"name\":\"ViaVersion\",\"version\":\"5.2.1\",\"sha256\":\""
-          + VIA_VERSION_SHA256 + "\"},"
+          + VIA_VERSION_SHA256 + "\",\"classSha256s\":{}},"
           + "{\"name\":\"ProtocolLib\",\"version\":\"5.3.0\",\"sha256\":\""
-          + PROTOCOL_LIB_SHA256 + "\"}],"
+          + PROTOCOL_LIB_SHA256 + "\",\"classSha256s\":{}}],"
           + "\"onlinePlayers\":["
           + "{\"id\":\"" + PLAYER_UUID + "\",\"name\":\"CloudPlayer\",\"gameMode\":\"SURVIVAL\"},"
           + "{\"id\":\"" + SECOND_PLAYER_ID + "\",\"name\":\"OtherPlayer\",\"gameMode\":\"CREATIVE\"}],"
@@ -72,8 +74,8 @@ final class ServerboundEnvironmentResponseTest extends PacketSerializationTest {
         assertEquals("1.21.4", response.serverVersion());
         assertEquals(
           Arrays.asList(
-            new EnvironmentPlugin("ViaVersion", "5.2.1", VIA_VERSION_SHA256),
-            new EnvironmentPlugin("ProtocolLib", "5.3.0", PROTOCOL_LIB_SHA256)
+            new EnvironmentPlugin("ViaVersion", "5.2.1", VIA_VERSION_SHA256, new HashMap<>()),
+            new EnvironmentPlugin("ProtocolLib", "5.3.0", PROTOCOL_LIB_SHA256, new HashMap<>())
           ),
           response.plugins()
         );
@@ -112,9 +114,9 @@ final class ServerboundEnvironmentResponseTest extends PacketSerializationTest {
   void dispatchesToEnvironmentResponseListener() {
     ServerboundEnvironmentResponse response = new ServerboundEnvironmentResponse(
       "1.21.4",
-      Arrays.asList(
-        new EnvironmentPlugin("ViaVersion", "5.2.1", VIA_VERSION_SHA256)
-      ),
+	    Collections.singletonList(
+		    new EnvironmentPlugin("ViaVersion", "5.2.1", VIA_VERSION_SHA256, new HashMap<>())
+	    ),
       REQUEST_UUID
     );
     AtomicReference<ServerboundEnvironmentResponse> dispatched = new AtomicReference<>();

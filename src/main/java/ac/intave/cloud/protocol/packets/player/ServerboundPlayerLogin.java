@@ -21,10 +21,13 @@ import ac.intave.cloud.protocol.listener.Serverbound;
 import java.io.IOException;
 
 public final class ServerboundPlayerLogin extends AttestedJsonPacket<Serverbound> {
+	private static final String UNKNOWN_CLIENT_BRAND = "Unknown";
+
 	private Identity identity;
 	private long requestedId;
 	private int playerVersion;
 	private String serverVersion;
+	private String clientBrand = UNKNOWN_CLIENT_BRAND;
 
 	public ServerboundPlayerLogin() {
 		super(Direction.SERVERBOUND, "PLAYER_LOGIN", "1");
@@ -35,7 +38,16 @@ public final class ServerboundPlayerLogin extends AttestedJsonPacket<Serverbound
 		int playerVersion,
 		String serverVersion
 	) {
-		this(identity, -1, playerVersion, serverVersion);
+		this(identity, -1, playerVersion, serverVersion, UNKNOWN_CLIENT_BRAND);
+	}
+
+	public ServerboundPlayerLogin(
+		Identity identity,
+		int playerVersion,
+		String serverVersion,
+		String clientBrand
+	) {
+		this(identity, -1, playerVersion, serverVersion, clientBrand);
 	}
 
 	public ServerboundPlayerLogin(
@@ -44,11 +56,22 @@ public final class ServerboundPlayerLogin extends AttestedJsonPacket<Serverbound
 		int playerVersion,
 		String serverVersion
 	) {
+		this(identity, requestedId, playerVersion, serverVersion, UNKNOWN_CLIENT_BRAND);
+	}
+
+	public ServerboundPlayerLogin(
+		Identity identity,
+		long requestedId,
+		int playerVersion,
+		String serverVersion,
+		String clientBrand
+	) {
 		this();
 		this.identity = identity;
 		this.requestedId = requestedId;
 		this.playerVersion = playerVersion;
 		this.serverVersion = serverVersion;
+		this.clientBrand = clientBrandOrUnknown(clientBrand);
 	}
 
 	@Override
@@ -60,6 +83,7 @@ public final class ServerboundPlayerLogin extends AttestedJsonPacket<Serverbound
 			writer.name("requestedId").value(requestedId);
 			writer.name("playerVersion").value(playerVersion);
 			writer.name("serverVersion").value(serverVersion);
+			writer.name("clientBrand").value(clientBrand);
 			writer.endObject();
 		} catch (IOException exception) {
 			throw new RuntimeException(exception);
@@ -83,6 +107,9 @@ public final class ServerboundPlayerLogin extends AttestedJsonPacket<Serverbound
 						break;
 					case "serverVersion":
 						serverVersion = reader.nextString();
+						break;
+					case "clientBrand":
+						clientBrand = clientBrandOrUnknown(reader.nextString());
 						break;
 					default:
 						reader.skipValue();
@@ -109,5 +136,13 @@ public final class ServerboundPlayerLogin extends AttestedJsonPacket<Serverbound
 
 	public String serverVersion() {
 		return serverVersion;
+	}
+
+	public String clientBrand() {
+		return clientBrand;
+	}
+
+	private static String clientBrandOrUnknown(String clientBrand) {
+		return clientBrand == null ? UNKNOWN_CLIENT_BRAND : clientBrand;
 	}
 }

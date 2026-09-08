@@ -34,7 +34,7 @@ final class ServerboundPacketLogTest extends PacketSerializationTest {
 
   @Override
   protected PacketFixture fixture() {
-    byte[] payload = binaryPayload(output -> {
+    byte[] payload = attestedBinaryPayload(output -> {
       output.writeLong(42L);
       output.writeInt(PACKET_LOG.size());
       for (String line : PACKET_LOG) {
@@ -48,6 +48,7 @@ final class ServerboundPacketLogTest extends PacketSerializationTest {
       BINARY,
       payload,
       packet -> {
+        assertAttestation(packet);
         ServerboundPacketLog packetLog = (ServerboundPacketLog) packet;
         assertEquals(42L, packetLog.playerId());
         assertEquals(PACKET_LOG, packetLog.packetLog());

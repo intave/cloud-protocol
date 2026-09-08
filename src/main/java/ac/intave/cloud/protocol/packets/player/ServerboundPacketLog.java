@@ -11,7 +11,7 @@
 
 package ac.intave.cloud.protocol.packets.player;
 
-import ac.intave.cloud.protocol.BinaryPacket;
+import ac.intave.cloud.protocol.AttestedBinaryPacket;
 import ac.intave.cloud.protocol.Direction;
 import ac.intave.cloud.protocol.listener.Serverbound;
 
@@ -20,7 +20,7 @@ import java.io.DataOutput;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class ServerboundPacketLog extends BinaryPacket<Serverbound> {
+public final class ServerboundPacketLog extends AttestedBinaryPacket<Serverbound> {
 	public static final int MAX_PACKET_LOG_LINES = 1_000_000;
 
 	private long playerId;
@@ -37,7 +37,7 @@ public final class ServerboundPacketLog extends BinaryPacket<Serverbound> {
 	}
 
 	@Override
-	public void serialize(DataOutput output) {
+	public void serializeAttested(DataOutput output) {
 		try {
 			packetLog = copyPacketLog(packetLog);
 			output.writeLong(playerId);
@@ -51,7 +51,7 @@ public final class ServerboundPacketLog extends BinaryPacket<Serverbound> {
 	}
 
 	@Override
-	public void deserialize(DataInput input) {
+	public void deserializeAttested(DataInput input) {
 		try {
 			playerId = input.readLong();
 			int lineCount = input.readInt();

@@ -56,7 +56,10 @@ public abstract class PacketSerializationTest {
 	}
 
 	protected static PacketFixture fixture(Direction direction, String name, String version, TransferMode transferMode, byte[] payload, Consumer<Packet<?>> verifier) {
-		return fixture(direction, name, version, transferMode, payload, verifier, verifier, encoded -> assertArrayEquals(payload, encoded));
+		return fixture(
+			direction, name, version, transferMode, payload, verifier, verifier,
+			encoded -> assertPayloadEquals(payload, encoded, transferMode)
+		);
 	}
 
 	protected static PacketFixture fixture(Direction direction, String name, String version, TransferMode transferMode, byte[] payload, Consumer<Packet<?>> payloadVerifier, Consumer<Packet<?>> codecVerifier, Consumer<byte[]> encodedPayloadVerifier) {
@@ -65,6 +68,14 @@ public abstract class PacketSerializationTest {
 
 	protected static byte[] attestedJsonPayload(String content) {
 		return jsonPayload("{\"attestation\":{\"idempotencyToken\":\"" + IDEMPOTENCY_TOKEN + "\",\"requestId\":\"" + REQUEST_ID + "\"},\"content\":" + content + "}");
+	}
+
+	protected static byte[] attestedBinaryPayload(PayloadWriter writer) {
+		return binaryPayload(output -> {
+			writeUuid(output, REQUEST_ID);
+			writeUuid(output, IDEMPOTENCY_TOKEN);
+			writer.write(output);
+		});
 	}
 
 	protected static byte[] jsonPayload(String json) {
@@ -161,6 +172,77 @@ public abstract class PacketSerializationTest {
 		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
 		packet.serialize(new DataOutputStream(bytes));
 		return bytes.toByteArray();
+	}
+
+	private static void assertPayloadEquals(byte[] expected, byte[] actual, TransferMode transferMode) {
+		assertArrayEquals(expected, actual, () -> payloadMismatchMessage(expected, actual, transferMode));
+	}
+
+	private static String payloadMismatchMessage(byte[] expected, byte[] actual, TransferMode transferMode) {
+		int difference = firstDifference(expected, actual);
+		StringBuilder message = new StringBuilder("Serialized packet payload differs");
+		message.append("\nFirst differing byte: ").append(difference);
+		message.append("\nExpected length: ").append(expected.length);
+		message.append("\nActual length: ").append(actual.length);
+
+		if (transferMode == TransferMode.JSON) {
+			String expectedJson = readUtf(expected);
+			String actualJson = readUtf(actual);
+			if (expectedJson != null && actualJson != null) {
+				message.append("\nFirst differing JSON character: ")
+					.append(firstDifference(expectedJson, actualJson));
+				message.append("\nExpected JSON: ").append(expectedJson);
+				message.append("\nActual JSON:   ").append(actualJson);
+				return message.toString();
+			}
+		}
+
+		message.append("\nExpected bytes near difference: ")
+			.append(hexAround(expected, difference));
+		message.append("\nActual bytes near difference:   ")
+			.append(hexAround(actual, difference));
+		return message.toString();
+	}
+
+	private static int firstDifference(byte[] expected, byte[] actual) {
+		int sharedLength = Math.min(expected.length, actual.length);
+		for (int index = 0; index < sharedLength; index++) {
+			if (expected[index] != actual[index]) {
+				return index;
+			}
+		}
+		return sharedLength;
+	}
+
+	private static int firstDifference(String expected, String actual) {
+		int sharedLength = Math.min(expected.length(), actual.length());
+		for (int index = 0; index < sharedLength; index++) {
+			if (expected.charAt(index) != actual.charAt(index)) {
+				return index;
+			}
+		}
+		return sharedLength;
+	}
+
+	private static String readUtf(byte[] payload) {
+		try {
+			return new DataInputStream(new ByteArrayInputStream(payload)).readUTF();
+		} catch (IOException ignored) {
+			return null;
+		}
+	}
+
+	private static String hexAround(byte[] payload, int difference) {
+		int start = Math.max(0, difference - 16);
+		int end = Math.min(payload.length, difference + 17);
+		StringBuilder hex = new StringBuilder();
+		for (int index = start; index < end; index++) {
+			if (index > start) {
+				hex.append(' ');
+			}
+			hex.append(String.format("%02x", payload[index] & 0xff));
+		}
+		return hex.toString();
 	}
 
 	@FunctionalInterface
