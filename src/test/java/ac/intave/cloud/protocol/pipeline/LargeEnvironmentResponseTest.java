@@ -57,10 +57,17 @@ final class LargeEnvironmentResponseTest {
       Collections.singletonList(new EnvironmentPlugin("Example", "1.0", hash, hashes)),
       Collections.singletonList(new EnvironmentPlayer(UUID.randomUUID(), "Player", "SURVIVAL")),
       Collections.singletonList(new EnvironmentWorld(UUID.randomUUID(), "world_\u4e16\ud83d\ude00")),
-      UUID.randomUUID()
+      null, UUID.randomUUID(), 0, 2
     );
     source.setIdempotencyToken(UUID.randomUUID());
     source.setRequestId(UUID.randomUUID());
+    ServerboundEnvironmentResponse second = new ServerboundEnvironmentResponse(
+      source.serverVersion(),
+      Collections.singletonList(new EnvironmentPlugin("Second", "1.0", hash, Collections.singletonMap("Second.class", hash))),
+      Collections.emptyList(), Collections.emptyList(), null, source.requestUuid(), 1, 2
+    );
+    second.setIdempotencyToken(UUID.randomUUID());
+    second.setRequestId(UUID.randomUUID());
     String expectedJson = json(source);
     assertTrue(expectedJson.getBytes(StandardCharsets.UTF_8).length > 3_730_636);
 
@@ -78,7 +85,7 @@ final class LargeEnvironmentResponseTest {
     );
     ByteBuf frames = Unpooled.buffer();
     try {
-      assertTrue(encoder.writeOutbound(source, new ServerboundKeepAlive()));
+      assertTrue(encoder.writeOutbound(source, second, new ServerboundKeepAlive()));
       ByteBuf frame;
       while ((frame = encoder.readOutbound()) != null) {
         try {
@@ -98,11 +105,19 @@ final class LargeEnvironmentResponseTest {
       assertEquals(source.requestUuid(), actual.requestUuid());
       assertEquals(source.idempotencyToken(), actual.idempotencyToken());
       assertEquals(source.requestId(), actual.requestId());
+      assertEquals(0, actual.chunkIndex());
+      assertEquals(2, actual.chunkCount());
       JsonElement actualJson = new JsonParser().parse(json(actual));
       assertEquals(40_000, actualJson.getAsJsonObject().getAsJsonObject("content")
         .getAsJsonArray("plugins").get(0).getAsJsonObject()
         .getAsJsonObject("classSha256s").entrySet().size());
       assertEquals(new JsonParser().parse(expectedJson), actualJson);
+      ServerboundEnvironmentResponse actualSecond = assertInstanceOf(
+        ServerboundEnvironmentResponse.class, decoder.readInbound()
+      );
+      assertEquals(1, actualSecond.chunkIndex());
+      assertEquals(2, actualSecond.chunkCount());
+      assertEquals(new JsonParser().parse(json(second)), new JsonParser().parse(json(actualSecond)));
       assertInstanceOf(ServerboundKeepAlive.class, decoder.readInbound());
       assertNull(decoder.readInbound());
     } finally {

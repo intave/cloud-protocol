@@ -21,14 +21,21 @@ import java.util.UUID;
 
 public final class ClientboundEnvironmentRequest extends JsonPacket<Clientbound> {
   private UUID requestUuid;
+  private boolean chunkedResponse;
 
   public ClientboundEnvironmentRequest() {
     super(Direction.CLIENTBOUND, "ENVIRONMENT_REQUEST", "1");
   }
 
   public ClientboundEnvironmentRequest(UUID requestUuid) {
+    this(requestUuid, false);
+  }
+
+  /** Set chunkedResponse only when the receiver assembles all response chunks before completing. */
+  public ClientboundEnvironmentRequest(UUID requestUuid, boolean chunkedResponse) {
     this();
     this.requestUuid = requestUuid;
+    this.chunkedResponse = chunkedResponse;
   }
 
   @Override
@@ -36,6 +43,9 @@ public final class ClientboundEnvironmentRequest extends JsonPacket<Clientbound>
     try {
       writer.beginObject();
       writer.name("requestUuid").value(requestUuid.toString());
+      if (chunkedResponse) {
+        writer.name("chunkedResponse").value(true);
+      }
       writer.endObject();
     } catch (Exception exception) {
       throw new IllegalStateException("Unable to serialize environment request packet", exception);
@@ -45,11 +55,16 @@ public final class ClientboundEnvironmentRequest extends JsonPacket<Clientbound>
   @Override
   public void deserialize(JsonReader reader) {
     try {
+      // Requests from older receivers require a single response.
+      chunkedResponse = false;
       reader.beginObject();
       while (reader.hasNext()) {
         switch (reader.nextName()) {
           case "requestUuid":
             requestUuid = UUID.fromString(reader.nextString());
+            break;
+          case "chunkedResponse":
+            chunkedResponse = reader.nextBoolean();
             break;
           default:
             reader.skipValue();
@@ -64,5 +79,9 @@ public final class ClientboundEnvironmentRequest extends JsonPacket<Clientbound>
 
   public UUID requestUuid() {
     return requestUuid;
+  }
+
+  public boolean chunkedResponse() {
+    return chunkedResponse;
   }
 }

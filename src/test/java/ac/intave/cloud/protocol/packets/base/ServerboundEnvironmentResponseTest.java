@@ -19,6 +19,12 @@ import ac.intave.cloud.protocol.listener.Serverbound;
 import ac.intave.cloud.protocol.packets.PacketSerializationTest;
 import org.junit.jupiter.api.Test;
 
+import com.google.gson.stream.JsonReader;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.StringReader;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -29,6 +35,7 @@ import static ac.intave.cloud.protocol.Direction.SERVERBOUND;
 import static ac.intave.cloud.protocol.TransferMode.JSON;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 final class ServerboundEnvironmentResponseTest extends PacketSerializationTest {
   private static final String VIA_VERSION_SHA256 =
@@ -106,8 +113,42 @@ final class ServerboundEnvironmentResponseTest extends PacketSerializationTest {
           response.stats()
         );
         assertEquals(REQUEST_UUID, response.requestUuid());
+        assertEquals(0, response.chunkIndex());
+        assertEquals(1, response.chunkCount());
       }
     );
+  }
+
+  @Test
+  void roundTripsChunkMetadataAndAttestations() {
+    ServerboundEnvironmentResponse response = new ServerboundEnvironmentResponse(
+      "1.21.4", Collections.singletonList(new EnvironmentPlugin("Example", "1", "", new HashMap<>())),
+      Collections.emptyList(), Collections.emptyList(), null, REQUEST_UUID, 2, 3
+    );
+    response.setIdempotencyToken(IDEMPOTENCY_TOKEN);
+    response.setRequestId(REQUEST_ID);
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    response.serialize(new DataOutputStream(bytes));
+    ServerboundEnvironmentResponse decoded = new ServerboundEnvironmentResponse();
+    decoded.deserialize(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())));
+    assertEquals(2, decoded.chunkIndex());
+    assertEquals(3, decoded.chunkCount());
+    assertEquals(REQUEST_UUID, decoded.requestUuid());
+    assertEquals(response.plugins(), decoded.plugins());
+    assertAttestation(decoded);
+  }
+
+  @Test
+  void rejectsInvalidChunkCoordinatesOnConstructionAndDecode() {
+    for (int[] coordinates : new int[][] {{-1, 2}, {0, 0}, {0, -1}, {2, 2}}) {
+      assertThrows(IllegalArgumentException.class, () -> new ServerboundEnvironmentResponse(
+        "1.21.4", Collections.emptyList(), Collections.emptyList(), Collections.emptyList(),
+        null, REQUEST_UUID, coordinates[0], coordinates[1]
+      ));
+      String json = "{\"chunkIndex\":" + coordinates[0] + ",\"chunkCount\":" + coordinates[1] + "}";
+      assertThrows(IllegalStateException.class, () -> new ServerboundEnvironmentResponse()
+        .deserializeAttested(new JsonReader(new StringReader(json))));
+    }
   }
 
   @Test

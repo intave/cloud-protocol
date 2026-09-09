@@ -33,6 +33,8 @@ public final class ServerboundEnvironmentResponse extends AttestedJsonPacket<Ser
   private List<EnvironmentWorld> loadedWorlds = new ArrayList<>();
   private EnvironmentStats stats;
   private UUID requestUuid;
+  private int chunkIndex;
+  private int chunkCount = 1;
 
   public ServerboundEnvironmentResponse() {
     super(Direction.SERVERBOUND, "ENVIRONMENT_RESPONSE", "1");
@@ -64,6 +66,24 @@ public final class ServerboundEnvironmentResponse extends AttestedJsonPacket<Ser
     EnvironmentStats stats,
     UUID requestUuid
   ) {
+    this(serverVersion, plugins, onlinePlayers, loadedWorlds, stats, requestUuid, 0, 1);
+  }
+
+  /**
+   * One chunk of a response, correlated by requestUuid. Chunks are indexed from zero;
+   * only chunk zero carries the player/world inventory and optional stats.
+   * Each chunk has its own attestation and may be retried independently.
+   */
+  public ServerboundEnvironmentResponse(
+    String serverVersion,
+    Collection<EnvironmentPlugin> plugins,
+    Collection<EnvironmentPlayer> onlinePlayers,
+    Collection<EnvironmentWorld> loadedWorlds,
+    EnvironmentStats stats,
+    UUID requestUuid,
+    int chunkIndex,
+    int chunkCount
+  ) {
     this();
     this.serverVersion = serverVersion;
     this.plugins.addAll(plugins);
@@ -71,11 +91,15 @@ public final class ServerboundEnvironmentResponse extends AttestedJsonPacket<Ser
     this.loadedWorlds.addAll(loadedWorlds);
     this.stats = stats;
     this.requestUuid = requestUuid;
+    this.chunkIndex = chunkIndex;
+    this.chunkCount = chunkCount;
+    validateChunks();
   }
 
   @Override
   public void serializeAttested(JsonWriter writer) {
     try {
+      validateChunks();
       writer.beginObject();
       writer.name("serverVersion").value(serverVersion);
       writer.name("plugins");
@@ -101,6 +125,10 @@ public final class ServerboundEnvironmentResponse extends AttestedJsonPacket<Ser
         stats.serialize(writer);
       }
       writer.name("requestUuid").value(requestUuid.toString());
+      if (chunkCount > 1) {
+        writer.name("chunkIndex").value(chunkIndex);
+        writer.name("chunkCount").value(chunkCount);
+      }
       writer.endObject();
     } catch (Exception exception) {
       throw new IllegalStateException("Unable to serialize environment response packet", exception);
@@ -110,6 +138,8 @@ public final class ServerboundEnvironmentResponse extends AttestedJsonPacket<Ser
   @Override
   public void deserializeAttested(JsonReader reader) {
     try {
+      chunkIndex = 0;
+      chunkCount = 1;
       reader.beginObject();
       while (reader.hasNext()) {
         switch (reader.nextName()) {
@@ -146,12 +176,19 @@ public final class ServerboundEnvironmentResponse extends AttestedJsonPacket<Ser
           case "requestUuid":
             requestUuid = UUID.fromString(reader.nextString());
             break;
+          case "chunkIndex":
+            chunkIndex = reader.nextInt();
+            break;
+          case "chunkCount":
+            chunkCount = reader.nextInt();
+            break;
           default:
             reader.skipValue();
             break;
         }
       }
       reader.endObject();
+      validateChunks();
     } catch (Exception exception) {
       throw new IllegalStateException("Unable to deserialize environment response packet", exception);
     }
@@ -179,5 +216,19 @@ public final class ServerboundEnvironmentResponse extends AttestedJsonPacket<Ser
 
   public UUID requestUuid() {
     return requestUuid;
+  }
+
+  public int chunkIndex() {
+    return chunkIndex;
+  }
+
+  public int chunkCount() {
+    return chunkCount;
+  }
+
+  private void validateChunks() {
+    if (chunkCount <= 0 || chunkIndex < 0 || chunkIndex >= chunkCount) {
+      throw new IllegalArgumentException("Invalid environment chunk index " + chunkIndex + "/" + chunkCount);
+    }
   }
 }
