@@ -27,7 +27,7 @@ public interface JsonSerializable extends Serializable {
     try {
       serialize(writer);
       writer.close();
-      output.writeUTF(jsonString.toString());
+      JsonPayloadIO.write(output, jsonString.toString());
     } catch (IOException e) {
       throw new UncheckedIOException("Unable to serialize JSON packet payload", e);
     }
@@ -35,7 +35,7 @@ public interface JsonSerializable extends Serializable {
 
   default void deserialize(DataInput input) {
     try {
-      deserialize(new JsonReader(new StringReader(input.readUTF())));
+      deserialize(new JsonReader(new StringReader(JsonPayloadIO.read(input))));
     } catch (IOException e) {
       throw new UncheckedIOException("Unable to deserialize JSON packet payload", e);
     }
