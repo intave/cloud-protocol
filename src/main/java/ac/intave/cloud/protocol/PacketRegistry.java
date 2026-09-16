@@ -78,6 +78,7 @@ public final class PacketRegistry {
     registerServerbound(ServerboundPassSample.class);
     registerServerbound(ServerboundPacketLog.class);
     registerServerbound(ServerboundPlayerLogin.class);
+    registerServerbound(ServerboundSetPlayerVersion.class);
     registerServerbound(ServerboundPlayerLogout.class);
     registerServerbound(ServerboundPlayerKeepAlive.class);
     registerServerbound(ServerboundKeepAlive.class);

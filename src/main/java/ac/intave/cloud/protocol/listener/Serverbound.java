@@ -31,6 +31,7 @@ import ac.intave.cloud.protocol.packets.player.ServerboundPlayerLogout;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlayerPermissions;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlaytime;
 import ac.intave.cloud.protocol.packets.player.ServerboundRequestPlaytime;
+import ac.intave.cloud.protocol.packets.player.ServerboundSetPlayerVersion;
 import ac.intave.cloud.protocol.packets.player.ServerboundViolationHistoryRequest;
 import ac.intave.cloud.protocol.packets.sampling.ServerboundPassPhysicsRecording;
 import ac.intave.cloud.protocol.packets.sampling.ServerboundPassSample;
@@ -48,6 +49,8 @@ public interface Serverbound extends PacketListener {
       onKeepAlive((ServerboundKeepAlive) packet);
     } else if (packet instanceof ServerboundPlayerLogin) {
       onPlayerLogin((ServerboundPlayerLogin) packet);
+    } else if (packet instanceof ServerboundSetPlayerVersion) {
+      onSetPlayerVersion((ServerboundSetPlayerVersion) packet);
     } else if (packet instanceof ServerboundPlayerLogout) {
       onPlayerLogout((ServerboundPlayerLogout) packet);
     } else if (packet instanceof ServerboundPlayerKeepAlive) {
@@ -104,6 +107,10 @@ public interface Serverbound extends PacketListener {
   }
 
   default void onPlayerLogin(ServerboundPlayerLogin packet) {
+
+  }
+
+  default void onSetPlayerVersion(ServerboundSetPlayerVersion packet) {
 
   }
 
