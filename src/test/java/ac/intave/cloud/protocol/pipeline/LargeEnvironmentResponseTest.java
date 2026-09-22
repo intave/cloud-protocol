@@ -33,8 +33,8 @@ import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.zip.Deflater;
 
@@ -45,16 +45,16 @@ import static org.junit.jupiter.api.Assertions.*;
 final class LargeEnvironmentResponseTest {
   @ParameterizedTest
   @CsvSource({"false, false", "false, true", "true, false", "true, true"})
-  void roundTripsAllClassHashesThroughFragmentedFrames(boolean negotiatedIds, boolean compressed)
+  void roundTripsLargeEnvironmentThroughFragmentedFrames(boolean negotiatedIds, boolean compressed)
     throws IOException {
-    Map<String, String> hashes = new HashMap<>();
+    List<EnvironmentPlugin> plugins = new ArrayList<>();
     String hash = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
     for (int i = 0; i < 40_000; i++) {
-      hashes.put("example/plugin/generated/Class" + i + ".class", hash);
+      plugins.add(new EnvironmentPlugin("example/plugin/generated/Class" + i, "1.0", hash));
     }
     ServerboundEnvironmentResponse source = new ServerboundEnvironmentResponse(
       "Paper@1.21.4",
-      Collections.singletonList(new EnvironmentPlugin("Example", "1.0", hash, hashes)),
+      plugins,
       Collections.singletonList(new EnvironmentPlayer(UUID.randomUUID(), "Player", "SURVIVAL")),
       Collections.singletonList(new EnvironmentWorld(UUID.randomUUID(), "world_\u4e16\ud83d\ude00")),
       null, UUID.randomUUID(), 0, 2
@@ -63,7 +63,7 @@ final class LargeEnvironmentResponseTest {
     source.setRequestId(UUID.randomUUID());
     ServerboundEnvironmentResponse second = new ServerboundEnvironmentResponse(
       source.serverVersion(),
-      Collections.singletonList(new EnvironmentPlugin("Second", "1.0", hash, Collections.singletonMap("Second.class", hash))),
+      Collections.singletonList(new EnvironmentPlugin("Second", "1.0", hash)),
       Collections.emptyList(), Collections.emptyList(), null, source.requestUuid(), 1, 2
     );
     second.setIdempotencyToken(UUID.randomUUID());
@@ -109,8 +109,7 @@ final class LargeEnvironmentResponseTest {
       assertEquals(2, actual.chunkCount());
       JsonElement actualJson = new JsonParser().parse(json(actual));
       assertEquals(40_000, actualJson.getAsJsonObject().getAsJsonObject("content")
-        .getAsJsonArray("plugins").get(0).getAsJsonObject()
-        .getAsJsonObject("classSha256s").entrySet().size());
+        .getAsJsonArray("plugins").size());
       assertEquals(new JsonParser().parse(expectedJson), actualJson);
       ServerboundEnvironmentResponse actualSecond = assertInstanceOf(
         ServerboundEnvironmentResponse.class, decoder.readInbound()

@@ -27,7 +27,6 @@ import java.io.DataOutputStream;
 import java.io.StringReader;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -59,9 +58,9 @@ final class ServerboundEnvironmentResponseTest extends PacketSerializationTest {
       attestedJsonPayload(
         "{\"serverVersion\":\"1.21.4\",\"plugins\":["
           + "{\"name\":\"ViaVersion\",\"version\":\"5.2.1\",\"sha256\":\""
-          + VIA_VERSION_SHA256 + "\",\"classSha256s\":{}},"
+          + VIA_VERSION_SHA256 + "\"},"
           + "{\"name\":\"ProtocolLib\",\"version\":\"5.3.0\",\"sha256\":\""
-          + PROTOCOL_LIB_SHA256 + "\",\"classSha256s\":{}}],"
+          + PROTOCOL_LIB_SHA256 + "\"}],"
           + "\"onlinePlayers\":["
           + "{\"id\":\"" + PLAYER_UUID + "\",\"name\":\"CloudPlayer\",\"gameMode\":\"SURVIVAL\"},"
           + "{\"id\":\"" + SECOND_PLAYER_ID + "\",\"name\":\"OtherPlayer\",\"gameMode\":\"CREATIVE\"}],"
@@ -81,8 +80,8 @@ final class ServerboundEnvironmentResponseTest extends PacketSerializationTest {
         assertEquals("1.21.4", response.serverVersion());
         assertEquals(
           Arrays.asList(
-            new EnvironmentPlugin("ViaVersion", "5.2.1", VIA_VERSION_SHA256, new HashMap<>()),
-            new EnvironmentPlugin("ProtocolLib", "5.3.0", PROTOCOL_LIB_SHA256, new HashMap<>())
+            new EnvironmentPlugin("ViaVersion", "5.2.1", VIA_VERSION_SHA256),
+            new EnvironmentPlugin("ProtocolLib", "5.3.0", PROTOCOL_LIB_SHA256)
           ),
           response.plugins()
         );
@@ -122,7 +121,7 @@ final class ServerboundEnvironmentResponseTest extends PacketSerializationTest {
   @Test
   void roundTripsChunkMetadataAndAttestations() {
     ServerboundEnvironmentResponse response = new ServerboundEnvironmentResponse(
-      "1.21.4", Collections.singletonList(new EnvironmentPlugin("Example", "1", "", new HashMap<>())),
+      "1.21.4", Collections.singletonList(new EnvironmentPlugin("Example", "1", "")),
       Collections.emptyList(), Collections.emptyList(), null, REQUEST_UUID, 2, 3
     );
     response.setIdempotencyToken(IDEMPOTENCY_TOKEN);
@@ -156,7 +155,7 @@ final class ServerboundEnvironmentResponseTest extends PacketSerializationTest {
     ServerboundEnvironmentResponse response = new ServerboundEnvironmentResponse(
       "1.21.4",
 	    Collections.singletonList(
-		    new EnvironmentPlugin("ViaVersion", "5.2.1", VIA_VERSION_SHA256, new HashMap<>())
+		    new EnvironmentPlugin("ViaVersion", "5.2.1", VIA_VERSION_SHA256)
 	    ),
       REQUEST_UUID
     );
