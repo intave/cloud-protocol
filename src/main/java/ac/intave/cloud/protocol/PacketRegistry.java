@@ -22,8 +22,6 @@ import ac.intave.cloud.protocol.packets.ServerboundReport;
 import ac.intave.cloud.protocol.packets.ServerboundRequestTrustfactor;
 import ac.intave.cloud.protocol.packets.ServerboundViolation;
 import ac.intave.cloud.protocol.packets.base.*;
-import ac.intave.cloud.protocol.packets.player.ClientboundSetPacketLoggingState;
-import ac.intave.cloud.protocol.packets.player.ServerboundPacketLog;
 import ac.intave.cloud.protocol.packets.player.*;
 import ac.intave.cloud.protocol.packets.sampling.ClientboundSetSamplingBufferSize;
 import ac.intave.cloud.protocol.packets.sampling.ClientboundSetSamplingState;
@@ -68,6 +66,7 @@ public final class PacketRegistry {
     registerClientbound(ClientboundEraseObject.class);
     registerClientbound(ClientboundGetObject.class);
     registerClientbound(ClientboundListObjects.class);
+    registerClientbound(ClientboundPlayerStoreGive.class);
 
     registerServerbound(ServerboundConfirmEncryption.class);
     registerServerbound(ServerboundCommand.class);
@@ -93,6 +92,10 @@ public final class PacketRegistry {
     registerServerbound(ServerboundPlayerKicked.class);
     registerServerbound(ServerboundSendObject.class);
     registerServerbound(ServerboundSendObjectList.class);
+    registerServerbound(ServerboundPlayerStoreSet.class);
+    registerServerbound(ServerboundPlayerStoreGet.class);
+    registerServerbound(ServerboundBroadcast.class);
+    registerServerbound(ServerboundICER.class);
   }
   
   private static void registerClientbound(Class<? extends Packet<?>> packetClass) {

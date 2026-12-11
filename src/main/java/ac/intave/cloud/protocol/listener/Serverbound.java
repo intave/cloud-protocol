@@ -23,6 +23,8 @@ import ac.intave.cloud.protocol.packets.base.ServerboundIncidentIdRequest;
 import ac.intave.cloud.protocol.packets.base.ServerboundKeepAlive;
 import ac.intave.cloud.protocol.packets.base.ServerboundSendObject;
 import ac.intave.cloud.protocol.packets.base.ServerboundSendObjectList;
+import ac.intave.cloud.protocol.packets.player.ServerboundBroadcast;
+import ac.intave.cloud.protocol.packets.player.ServerboundICER;
 import ac.intave.cloud.protocol.packets.player.ServerboundPacketLog;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlayerKeepAlive;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlayerKicked;
@@ -33,6 +35,8 @@ import ac.intave.cloud.protocol.packets.player.ServerboundPlaytime;
 import ac.intave.cloud.protocol.packets.player.ServerboundRequestPlaytime;
 import ac.intave.cloud.protocol.packets.player.ServerboundSetPlayerVersion;
 import ac.intave.cloud.protocol.packets.player.ServerboundViolationHistoryRequest;
+import ac.intave.cloud.protocol.packets.player.ServerboundPlayerStoreGet;
+import ac.intave.cloud.protocol.packets.player.ServerboundPlayerStoreSet;
 import ac.intave.cloud.protocol.packets.sampling.ServerboundPassPhysicsRecording;
 import ac.intave.cloud.protocol.packets.sampling.ServerboundPassSample;
 
@@ -85,6 +89,14 @@ public interface Serverbound extends PacketListener {
       onSendObject((ServerboundSendObject) packet);
     } else if (packet instanceof ServerboundSendObjectList) {
       onSendObjectList((ServerboundSendObjectList) packet);
+    } else if (packet instanceof ServerboundPlayerStoreSet) {
+      onSetPlayerStore((ServerboundPlayerStoreSet) packet);
+    } else if (packet instanceof ServerboundPlayerStoreGet) {
+      onGetPlayerStore((ServerboundPlayerStoreGet) packet);
+    } else if (packet instanceof ServerboundBroadcast) {
+      onBroadcast((ServerboundBroadcast) packet);
+    } else if (packet instanceof ServerboundICER) {
+      onICER((ServerboundICER) packet);
     } else {
       onUncaught(packet);
     }
@@ -179,6 +191,22 @@ public interface Serverbound extends PacketListener {
   }
 
   default void onSendObjectList(ServerboundSendObjectList packet) {
+
+  }
+
+  default void onSetPlayerStore(ServerboundPlayerStoreSet packet) {
+
+  }
+
+  default void onGetPlayerStore(ServerboundPlayerStoreGet packet) {
+
+  }
+
+  default void onBroadcast(ServerboundBroadcast packet) {
+
+  }
+
+  default void onICER(ServerboundICER packet) {
 
   }
 }

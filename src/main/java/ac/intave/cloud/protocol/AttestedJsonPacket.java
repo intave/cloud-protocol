@@ -52,6 +52,7 @@ public abstract class AttestedJsonPacket<LISTENER extends PacketListener> extend
 	@Override
 	public final void deserialize(JsonReader reader) {
 		try {
+			boolean hasContent = false;
 			reader.beginObject();
 			while (reader.hasNext()) {
 				String name = reader.nextName();
@@ -75,12 +76,16 @@ public abstract class AttestedJsonPacket<LISTENER extends PacketListener> extend
 						break;
 					case "content":
 						deserializeAttested(reader);
+						hasContent = true;
 						break;
 					default:
 						throw new RuntimeException("Unknown field: " + name);
 				}
 			}
 			reader.endObject();
+			if (!hasContent) {
+				throw new IllegalStateException("Missing attested packet content");
+			}
 		} catch (Exception e) {
 			throw new IllegalStateException(
 				"Unable to deserialize attested cloud packet '" + name() + "'",
