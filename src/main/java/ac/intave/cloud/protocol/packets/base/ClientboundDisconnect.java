@@ -21,21 +21,30 @@ import static ac.intave.cloud.protocol.Direction.CLIENTBOUND;
 
 public final class ClientboundDisconnect extends JsonPacket<Clientbound> {
   private String reason;
+  private long reconnectDelayMillis;
 
   public ClientboundDisconnect() {
     super(CLIENTBOUND, "DISCONNECT", "1");
   }
 
   public ClientboundDisconnect(String reason) {
+    this(reason, 0);
+  }
+
+  public ClientboundDisconnect(String reason, long reconnectDelayMillis) {
     this();
     this.reason = reason;
+    this.reconnectDelayMillis = reconnectDelayMillis;
+    validate();
   }
 
   @Override
   public void serialize(JsonWriter writer) {
     try {
+      validate();
       writer.beginObject();
       writer.name("reason").value(reason);
+      writer.name("reconnectDelayMillis").value(reconnectDelayMillis);
       writer.endObject();
     } catch (Exception e) {
       throw new IllegalStateException("Unable to serialize disconnect packet", e);
@@ -52,6 +61,9 @@ public final class ClientboundDisconnect extends JsonPacket<Clientbound> {
             case "reason":
               reason = reader.nextString();
               break;
+            case "reconnectDelayMillis":
+              reconnectDelayMillis = reader.nextLong();
+              break;
           }
         }
         if (reader.hasNext()) {
@@ -59,6 +71,7 @@ public final class ClientboundDisconnect extends JsonPacket<Clientbound> {
         }
       }
       reader.endObject();
+      validate();
     } catch (Exception e) {
       throw new IllegalStateException("Unable to deserialize disconnect packet", e);
     }
@@ -66,5 +79,15 @@ public final class ClientboundDisconnect extends JsonPacket<Clientbound> {
 
   public String reason() {
     return reason;
+  }
+
+  public long reconnectDelayMillis() {
+    return reconnectDelayMillis;
+  }
+
+  private void validate() {
+    if (reconnectDelayMillis < 0) {
+      throw new IllegalArgumentException("reconnectDelayMillis must not be negative");
+    }
   }
 }
