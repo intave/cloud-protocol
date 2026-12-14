@@ -13,6 +13,7 @@ package ac.intave.cloud.protocol.listener;
 
 import ac.intave.cloud.protocol.Packet;
 import ac.intave.cloud.protocol.packets.ServerboundCommand;
+import ac.intave.cloud.protocol.packets.ServerboundExceptionReport;
 import ac.intave.cloud.protocol.packets.ServerboundRequestTrustfactor;
 import ac.intave.cloud.protocol.packets.ServerboundViolation;
 import ac.intave.cloud.protocol.packets.base.ServerboundConfirmEncryption;
@@ -47,6 +48,8 @@ public interface Serverbound extends PacketListener {
       onConfirmEncryption((ServerboundConfirmEncryption)packet);
     } else if (packet instanceof ServerboundCommand) {
       onCommand((ServerboundCommand) packet);
+    } else if (packet instanceof ServerboundExceptionReport) {
+      onExceptionReport((ServerboundExceptionReport) packet);
     } else if (packet instanceof ServerboundHello) {
       onHello((ServerboundHello)packet);
     } else if (packet instanceof ServerboundKeepAlive) {
@@ -111,6 +114,10 @@ public interface Serverbound extends PacketListener {
   }
 
   default void onCommand(ServerboundCommand packet) {
+
+  }
+
+  default void onExceptionReport(ServerboundExceptionReport packet) {
 
   }
 

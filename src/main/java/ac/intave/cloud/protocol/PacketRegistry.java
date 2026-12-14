@@ -18,6 +18,7 @@ import ac.intave.cloud.protocol.packets.ClientboundMitigation;
 import ac.intave.cloud.protocol.packets.ClientboundSetTrustfactor;
 import ac.intave.cloud.protocol.packets.ClientboundViolation;
 import ac.intave.cloud.protocol.packets.ServerboundCommand;
+import ac.intave.cloud.protocol.packets.ServerboundExceptionReport;
 import ac.intave.cloud.protocol.packets.ServerboundReport;
 import ac.intave.cloud.protocol.packets.ServerboundRequestTrustfactor;
 import ac.intave.cloud.protocol.packets.ServerboundViolation;
@@ -70,6 +71,7 @@ public final class PacketRegistry {
 
     registerServerbound(ServerboundConfirmEncryption.class);
     registerServerbound(ServerboundCommand.class);
+    registerServerbound(ServerboundExceptionReport.class);
     registerServerbound(ServerboundReport.class);
     registerServerbound(ServerboundViolation.class);
     registerServerbound(ServerboundHello.class);
