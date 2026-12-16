@@ -25,6 +25,7 @@ import ac.intave.cloud.protocol.packets.base.ServerboundKeepAlive;
 import ac.intave.cloud.protocol.packets.base.ServerboundSendObject;
 import ac.intave.cloud.protocol.packets.base.ServerboundSendObjectList;
 import ac.intave.cloud.protocol.packets.player.ServerboundBroadcast;
+import ac.intave.cloud.protocol.packets.player.ServerboundSetMessageChannels;
 import ac.intave.cloud.protocol.packets.player.ServerboundICER;
 import ac.intave.cloud.protocol.packets.player.ServerboundPacketLog;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlayerKeepAlive;
@@ -98,6 +99,8 @@ public interface Serverbound extends PacketListener {
       onGetPlayerStore((ServerboundPlayerStoreGet) packet);
     } else if (packet instanceof ServerboundBroadcast) {
       onBroadcast((ServerboundBroadcast) packet);
+    } else if (packet instanceof ServerboundSetMessageChannels) {
+      onSetMessageChannels((ServerboundSetMessageChannels) packet);
     } else if (packet instanceof ServerboundICER) {
       onICER((ServerboundICER) packet);
     } else {
@@ -211,6 +214,9 @@ public interface Serverbound extends PacketListener {
 
   default void onBroadcast(ServerboundBroadcast packet) {
 
+  }
+
+  default void onSetMessageChannels(ServerboundSetMessageChannels packet) {
   }
 
   default void onICER(ServerboundICER packet) {

@@ -68,6 +68,7 @@ public final class PacketRegistry {
     registerClientbound(ClientboundGetObject.class);
     registerClientbound(ClientboundListObjects.class);
     registerClientbound(ClientboundPlayerStoreGive.class);
+    registerClientbound(ClientboundMessageChannels.class);
 
     registerServerbound(ServerboundConfirmEncryption.class);
     registerServerbound(ServerboundCommand.class);
@@ -98,6 +99,7 @@ public final class PacketRegistry {
     registerServerbound(ServerboundPlayerStoreGet.class);
     registerServerbound(ServerboundBroadcast.class);
     registerServerbound(ServerboundICER.class);
+    registerServerbound(ServerboundSetMessageChannels.class);
   }
   
   private static void registerClientbound(Class<? extends Packet<?>> packetClass) {

@@ -35,6 +35,7 @@ import ac.intave.cloud.protocol.packets.player.ClientboundViolationHistoryRespon
 import ac.intave.cloud.protocol.packets.player.ClientboundSendActionbar;
 import ac.intave.cloud.protocol.packets.player.ClientboundSendMessage;
 import ac.intave.cloud.protocol.packets.player.ClientboundSetPlayerId;
+import ac.intave.cloud.protocol.packets.player.ClientboundMessageChannels;
 import ac.intave.cloud.protocol.packets.player.ClientboundPlayerStoreGive;
 import ac.intave.cloud.protocol.packets.sampling.ClientboundSampleReceipt;
 import ac.intave.cloud.protocol.packets.sampling.ClientboundSetSamplingBufferSize;
@@ -70,6 +71,8 @@ public interface Clientbound extends PacketListener {
       onClarifyUnknownPlayerId((ClientboundClarifyUnknownPlayerId) packet);
     } else if (packet instanceof ClientboundSetPlayerId) {
       onSetPlayerId((ClientboundSetPlayerId) packet);
+    } else if (packet instanceof ClientboundMessageChannels) {
+      onMessageChannels((ClientboundMessageChannels) packet);
     } else if (packet instanceof ClientboundPlayerStoreGive) {
       onGivePlayerStore((ClientboundPlayerStoreGive) packet);
     } else if (packet instanceof ClientboundSendMessage) {
@@ -112,6 +115,10 @@ public interface Clientbound extends PacketListener {
   }
 
   default void onSetPlayerId(ClientboundSetPlayerId packet) {
+    onUncaught(packet);
+  }
+
+  default void onMessageChannels(ClientboundMessageChannels packet) {
     onUncaught(packet);
   }
 
