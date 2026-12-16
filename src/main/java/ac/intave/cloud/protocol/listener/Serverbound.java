@@ -27,6 +27,7 @@ import ac.intave.cloud.protocol.packets.base.ServerboundSendObjectList;
 import ac.intave.cloud.protocol.packets.player.ServerboundBroadcast;
 import ac.intave.cloud.protocol.packets.player.ServerboundSetMessageChannels;
 import ac.intave.cloud.protocol.packets.player.ServerboundICER;
+import ac.intave.cloud.protocol.packets.player.ServerboundMetadataUpdate;
 import ac.intave.cloud.protocol.packets.player.ServerboundPacketLog;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlayerKeepAlive;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlayerKicked;
@@ -59,6 +60,8 @@ public interface Serverbound extends PacketListener {
       onPlayerLogin((ServerboundPlayerLogin) packet);
     } else if (packet instanceof ServerboundSetPlayerVersion) {
       onSetPlayerVersion((ServerboundSetPlayerVersion) packet);
+    } else if (packet instanceof ServerboundMetadataUpdate) {
+      onMetadataUpdate((ServerboundMetadataUpdate) packet);
     } else if (packet instanceof ServerboundPlayerLogout) {
       onPlayerLogout((ServerboundPlayerLogout) packet);
     } else if (packet instanceof ServerboundPlayerKeepAlive) {
@@ -133,6 +136,10 @@ public interface Serverbound extends PacketListener {
   }
 
   default void onSetPlayerVersion(ServerboundSetPlayerVersion packet) {
+
+  }
+
+  default void onMetadataUpdate(ServerboundMetadataUpdate packet) {
 
   }
 

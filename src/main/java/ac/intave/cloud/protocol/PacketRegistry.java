@@ -81,6 +81,7 @@ public final class PacketRegistry {
     registerServerbound(ServerboundPacketLog.class);
     registerServerbound(ServerboundPlayerLogin.class);
     registerServerbound(ServerboundSetPlayerVersion.class);
+    registerServerbound(ServerboundMetadataUpdate.class);
     registerServerbound(ServerboundPlayerLogout.class);
     registerServerbound(ServerboundPlayerKeepAlive.class);
     registerServerbound(ServerboundKeepAlive.class);
