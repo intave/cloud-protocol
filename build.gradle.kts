@@ -8,6 +8,7 @@ group = "ac.intave"
 version = providers.gradleProperty("releaseVersion").getOrElse("1.0-SNAPSHOT")
 
 repositories {
+  providers.gradleProperty("mavenCentralMirror").orNull?.let { maven(it) }
   mavenCentral()
 }
 
