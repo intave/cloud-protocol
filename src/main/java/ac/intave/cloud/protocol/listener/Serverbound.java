@@ -37,6 +37,8 @@ import ac.intave.cloud.protocol.packets.player.ServerboundPlayerPermissions;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlaytime;
 import ac.intave.cloud.protocol.packets.player.ServerboundRequestPlaytime;
 import ac.intave.cloud.protocol.packets.player.ServerboundSetPlayerVersion;
+import ac.intave.cloud.protocol.packets.player.ServerboundPlayerInfoRequest;
+import ac.intave.cloud.protocol.packets.player.ServerboundPlayerInfoSuggest;
 import ac.intave.cloud.protocol.packets.player.ServerboundViolationHistoryRequest;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlayerStoreGet;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlayerStoreSet;
@@ -76,6 +78,10 @@ public interface Serverbound extends PacketListener {
       onPlaytime((ServerboundPlaytime) packet);
     } else if (packet instanceof ServerboundRequestPlaytime) {
       onRequestPlaytime((ServerboundRequestPlaytime) packet);
+    } else if (packet instanceof ServerboundPlayerInfoRequest) {
+      onPlayerInfoRequest((ServerboundPlayerInfoRequest) packet);
+    } else if (packet instanceof ServerboundPlayerInfoSuggest) {
+      onPlayerInfoSuggest((ServerboundPlayerInfoSuggest) packet);
     } else if (packet instanceof ServerboundViolationHistoryRequest) {
       onViolationHistoryRequest((ServerboundViolationHistoryRequest) packet);
     } else if (packet instanceof ServerboundRequestTrustfactor) {
@@ -169,6 +175,12 @@ public interface Serverbound extends PacketListener {
 
   default void onRequestPlaytime(ServerboundRequestPlaytime packet) {
 
+  }
+
+  default void onPlayerInfoRequest(ServerboundPlayerInfoRequest packet) {
+  }
+
+  default void onPlayerInfoSuggest(ServerboundPlayerInfoSuggest packet) {
   }
 
   default void onViolationHistoryRequest(ServerboundViolationHistoryRequest packet) {
