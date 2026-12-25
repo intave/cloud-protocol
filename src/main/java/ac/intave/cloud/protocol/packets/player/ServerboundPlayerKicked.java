@@ -24,6 +24,11 @@ public final class ServerboundPlayerKicked extends AttestedJsonPacket<Serverboun
   private String reason;
   private UUID requestUuid;
 
+  @Override
+  public boolean flushImmediately() {
+    return true;
+  }
+
   public ServerboundPlayerKicked() {
     super(Direction.SERVERBOUND, "PLAYER_KICKED", "1");
   }

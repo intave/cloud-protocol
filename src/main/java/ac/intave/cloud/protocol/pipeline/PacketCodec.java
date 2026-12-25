@@ -18,6 +18,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufInputStream;
 import io.netty.buffer.ByteBufOutputStream;
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelPromise;
 import io.netty.handler.codec.ByteToMessageCodec;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
@@ -43,6 +44,17 @@ public final class PacketCodec extends ByteToMessageCodec<Packet<?>> {
 
 	public void onFailure(Consumer<String> listener) {
 		failureListeners.add(listener);
+	}
+
+	@Override
+	public void write(ChannelHandlerContext context, Object message, ChannelPromise promise) throws Exception {
+		super.write(context, message, promise);
+		// Encode first so the urgent packet follows every earlier write in the same batch.
+		if (message instanceof Packet && ((Packet<?>) message).flushImmediately()) {
+			ChannelHandlerContext batch = context.pipeline().context(Batching.class);
+			if (batch != null) ((Batching) batch.handler()).flushNow(batch);
+			else context.flush();
+		}
 	}
 
 	@Override

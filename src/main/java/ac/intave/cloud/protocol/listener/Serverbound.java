@@ -39,6 +39,8 @@ import ac.intave.cloud.protocol.packets.player.ServerboundRequestPlaytime;
 import ac.intave.cloud.protocol.packets.player.ServerboundSetPlayerVersion;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlayerBan;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlayerBanList;
+import ac.intave.cloud.protocol.packets.player.ServerboundBanSnapshotRequest;
+import ac.intave.cloud.protocol.packets.player.ServerboundBanMatch;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlayerBanUpload;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlayerUnban;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlayerInfoRequest;
@@ -88,6 +90,10 @@ public interface Serverbound extends PacketListener {
       onPlayerUnban((ServerboundPlayerUnban) packet);
     } else if (packet instanceof ServerboundPlayerBanList) {
       onPlayerBanList((ServerboundPlayerBanList) packet);
+    } else if (packet instanceof ServerboundBanSnapshotRequest) {
+      onBanSnapshotRequest((ServerboundBanSnapshotRequest) packet);
+    } else if (packet instanceof ServerboundBanMatch) {
+      onBanMatch((ServerboundBanMatch) packet);
     } else if (packet instanceof ServerboundPlayerBanUpload) {
       onPlayerBanUpload((ServerboundPlayerBanUpload) packet);
     } else if (packet instanceof ServerboundPlayerInfoRequest) {
@@ -196,6 +202,12 @@ public interface Serverbound extends PacketListener {
   }
 
   default void onPlayerBanList(ServerboundPlayerBanList packet) {
+  }
+
+  default void onBanSnapshotRequest(ServerboundBanSnapshotRequest packet) {
+  }
+
+  default void onBanMatch(ServerboundBanMatch packet) {
   }
 
   default void onPlayerBanUpload(ServerboundPlayerBanUpload packet) {

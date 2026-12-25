@@ -24,6 +24,11 @@ public final class ClientboundSetPlayerId extends JsonPacket<Clientbound> {
   private Identity identity;
   private long playerId;
 
+  @Override
+  public boolean flushImmediately() {
+    return true;
+  }
+
   public ClientboundSetPlayerId() {
     super(Direction.CLIENTBOUND, "SET_PLAYER_ID", "1");
   }

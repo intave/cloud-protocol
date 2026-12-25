@@ -45,4 +45,8 @@ public abstract class Packet<E extends PacketListener> implements Serializable {
   public final TransferMode transferMode() {
     return mode;
   }
+
+  public boolean flushImmediately() {
+    return false;
+  }
 }

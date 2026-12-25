@@ -13,7 +13,6 @@ package ac.intave.cloud.protocol.packets.player;
 
 import ac.intave.cloud.protocol.BinaryPacket;
 import ac.intave.cloud.protocol.Direction;
-import ac.intave.cloud.protocol.Identity;
 import ac.intave.cloud.protocol.listener.Clientbound;
 
 import java.io.DataInput;
@@ -84,9 +83,7 @@ public final class ClientboundPlayerBanResult extends BinaryPacket<Clientbound> 
     if (status == Status.LIST_CONTINUATION && ban.players().size() < 2) {
       throw new IllegalArgumentException("Missing inherited entries");
     }
-    for (Identity player : ban.players()) {
-      if (player.address() != null) throw new IllegalArgumentException("Ban replies must not contain addresses");
-    }
+    ban.requirePublicIdentities();
   }
 
   @Override

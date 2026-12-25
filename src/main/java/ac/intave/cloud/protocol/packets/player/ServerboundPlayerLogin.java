@@ -29,6 +29,11 @@ public final class ServerboundPlayerLogin extends AttestedJsonPacket<Serverbound
 	private String serverVersion;
 	private String clientBrand = UNKNOWN_CLIENT_BRAND;
 
+	@Override
+	public boolean flushImmediately() {
+		return true;
+	}
+
 	public ServerboundPlayerLogin() {
 		super(Direction.SERVERBOUND, "PLAYER_LOGIN", "1");
 	}

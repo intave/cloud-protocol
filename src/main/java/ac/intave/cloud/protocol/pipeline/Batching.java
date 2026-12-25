@@ -115,7 +115,7 @@ public final class Batching extends ChannelDuplexHandler {
 		failBatch(new ClosedChannelException());
 	}
 
-	private void flushNow(ChannelHandlerContext context) {
+	void flushNow(ChannelHandlerContext context) {
 		cancelScheduledFlush();
 		emitBatch(context);
 		if (pendingDownstreamWrites) {

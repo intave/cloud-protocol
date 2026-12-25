@@ -71,6 +71,12 @@ public final class Ban implements Serializable {
   public List<Identity> players() { return players; }
   public Identity original() { return players.get(0); }
 
+  void requirePublicIdentities() {
+    for (Identity player : players) {
+      if (player.address() != null) throw new IllegalArgumentException("Ban replies must not contain addresses");
+    }
+  }
+
   @Override
   public void serialize(DataOutput out) {
     try {

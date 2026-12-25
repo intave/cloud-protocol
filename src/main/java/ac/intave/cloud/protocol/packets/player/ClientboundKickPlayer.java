@@ -27,6 +27,11 @@ public final class ClientboundKickPlayer extends JsonPacket<Clientbound> {
   private BaseComponent reason;
   private UUID requestUuid;
 
+  @Override
+  public boolean flushImmediately() {
+    return true;
+  }
+
   public ClientboundKickPlayer() {
     super(Direction.CLIENTBOUND, "KICK_PLAYER", "1");
   }
