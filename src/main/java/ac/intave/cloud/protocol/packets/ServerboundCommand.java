@@ -23,6 +23,11 @@ public final class ServerboundCommand extends BinaryPacket<Serverbound> {
   private long playerId;
   private String command;
 
+  @Override
+  public boolean flushImmediately() {
+    return true;
+  }
+
   public ServerboundCommand() {
     super(SERVERBOUND, "COMMAND", "2");
   }

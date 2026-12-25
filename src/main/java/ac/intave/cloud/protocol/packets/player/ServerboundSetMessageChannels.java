@@ -27,6 +27,11 @@ public final class ServerboundSetMessageChannels extends AttestedJsonPacket<Serv
   private long playerId;
   private Set<String> active = Collections.emptySet();
 
+  @Override
+  public boolean flushImmediately() {
+    return true;
+  }
+
   public ServerboundSetMessageChannels() {
     super(Direction.SERVERBOUND, "SET_MESSAGE_CHANNELS", "1");
   }

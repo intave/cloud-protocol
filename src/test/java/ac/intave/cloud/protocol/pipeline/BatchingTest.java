@@ -17,6 +17,9 @@ import ac.intave.cloud.protocol.Packet;
 import ac.intave.cloud.protocol.ProtocolSpecification;
 import ac.intave.cloud.protocol.compression.CompressionAlgorithm;
 import ac.intave.cloud.protocol.compression.ZlibCompressionAlgorithm;
+import ac.intave.cloud.protocol.packets.ServerboundCommand;
+import ac.intave.cloud.protocol.packets.ServerboundExceptionReport;
+import ac.intave.cloud.protocol.packets.base.ClientboundConfirmAttestations;
 import ac.intave.cloud.protocol.packets.base.ClientboundKeepAlive;
 import ac.intave.cloud.protocol.packets.base.ServerboundKeepAlive;
 import ac.intave.cloud.protocol.packets.player.*;
@@ -24,6 +27,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.embedded.EmbeddedChannel;
+import net.md_5.bungee.api.chat.TextComponent;
 import org.junit.jupiter.api.Test;
 
 import java.net.InetAddress;
@@ -46,6 +50,70 @@ final class BatchingTest {
 		urgent(new ClientboundSetPlayerId(player, 123));
 		urgent(new ClientboundKickPlayer(123, KickReasons.ban(1893456000000L), UUID.randomUUID()));
 		urgent(new ServerboundPlayerKicked(123, "test", UUID.randomUUID()));
+	}
+
+	@Test
+	void commandsAndExecutionReportsFlushWithoutWaitingForTheTimer() {
+		urgent(new ServerboundCommand(123, "status"));
+		urgent(new ServerboundICER(123, "warn %player%", "warn Alice", "Movement", "10"));
+		urgent(new ServerboundBroadcast(new TextComponent("Alert"), Collections.singletonList("intave.alert.receive")));
+		urgent(new ServerboundSetMessageChannels(123, Collections.singleton("alerts")));
+	}
+
+	@Test
+	void onlySimulatedExceptionReportsAndTheirConfirmationsFlushImmediately() {
+		ServerboundExceptionReport report = new ServerboundExceptionReport("Test", "test", "trace", 1);
+		assertFalse(report.flushImmediately());
+		report.markSimulated();
+		ServerboundExceptionReport decoded = urgent(report);
+		assertTrue(decoded.flushImmediately());
+		urgent(new ClientboundConfirmAttestations(Collections.singleton(decoded.requestId()), decoded.flushImmediately()));
+	}
+
+	@Test
+	void banCommandsAndResultsFlushWithoutWaitingForTheTimer() {
+		urgent(new ServerboundPlayerBan(123, 60));
+		urgent(new ServerboundPlayerBanList());
+		urgent(new ServerboundPlayerUnban("Alice"));
+		urgent(new ClientboundPlayerBanResult(ClientboundPlayerBanResult.Status.EMPTY));
+	}
+
+	@Test
+	void playerLookupsAndCompletionsFlushInBothDirections() {
+		UUID request = UUID.randomUUID();
+		urgent(new ServerboundPlayerInfoRequest(123, "Alice", 0, 0));
+		urgent(new ServerboundPlayerInfoSuggest(123, request, "Ali"));
+		urgent(new ClientboundPlayerInfoSuggestions(123, request, Collections.singletonList("Alice")));
+		urgent(new ServerboundViolationHistoryRequest(123, request));
+		urgent(new ClientboundViolationHistoryResponse(123, Collections.emptyList(), request));
+	}
+
+	@Test
+	void onlyCommandRepliesFlushSharedPacketTypes() {
+		UUID request = UUID.randomUUID();
+		TextComponent message = new TextComponent("Alice");
+		assertFalse(new ClientboundSendMessage(123, message).flushImmediately());
+		assertFalse(new ClientboundMessageChannels(123, Collections.singleton("alerts")).flushImmediately());
+		assertFalse(new ClientboundConfirmAttestations(request).flushImmediately());
+
+		urgent(new ClientboundSendMessage(123, true, message));
+		urgent(new ClientboundMessageChannels(123, Collections.singleton("alerts"), true));
+		ClientboundConfirmAttestations reply = urgent(new ClientboundConfirmAttestations(Collections.singleton(request), true));
+		assertEquals(Collections.singletonList(request), reply.requestIds());
+	}
+
+	@Test
+	void snapshotsAndUpdatesCarryThePlayersLanguageInTheBan() {
+		Identity player = new Identity(UUID.randomUUID(), "Alice");
+		Ban ban = new Ban(UUID.randomUUID(), 1893456000000L, Collections.singletonList(player),
+			Collections.singletonMap(player.id(), "de_DE"));
+		assertEquals("de_DE", urgent(new ClientboundBanUpdate(7, ban)).ban().language(player.id()));
+		ClientboundBanSnapshot snapshot = urgent(new ClientboundBanSnapshot(7, 0, true, Collections.singletonList(ban)));
+		assertEquals("de_DE", snapshot.bans().get(0).language(player.id()));
+		assertThrows(IllegalArgumentException.class, () -> new Ban(ban.id(), ban.expiresAtMillis(), ban.players(),
+			Collections.singletonMap(player.id(), "Unknown")));
+		assertThrows(IllegalArgumentException.class, () -> new Ban(ban.id(), ban.expiresAtMillis(), ban.players(),
+			Collections.singletonMap(player.id(), "de_DE\n")));
 	}
 
 	@Test
@@ -79,13 +147,14 @@ final class BatchingTest {
 		try {
 			Packet<?> ordinary = packet.direction() == SERVERBOUND ? new ServerboundKeepAlive() : new ClientboundKeepAlive(123);
 			assertFalse(encoder.writeOutbound(ordinary));
-			assertTrue(encoder.writeOutbound(packet));
+			assertTrue(encoder.writeOutbound(packet), packet.name());
 			ByteBuf frame = encoder.readOutbound();
 			assertTrue(decoder.writeInbound(frame));
 			assertInstanceOf(ordinary.getClass(), decoder.readInbound());
 			P decoded = (P) assertInstanceOf(packet.getClass(), decoder.readInbound());
 			assertNull(decoder.readInbound());
 			assertNull(encoder.readOutbound());
+			assertFalse(encoder.writeOutbound(ordinary));
 			return decoded;
 		} finally {
 			encoder.finishAndReleaseAll();

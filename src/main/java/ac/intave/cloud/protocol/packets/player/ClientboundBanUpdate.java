@@ -29,7 +29,7 @@ public final class ClientboundBanUpdate extends BinaryPacket<Clientbound> {
   }
 
   public ClientboundBanUpdate() {
-    super(Direction.CLIENTBOUND, "BAN_UPDATE", "1");
+    super(Direction.CLIENTBOUND, "BAN_UPDATE", "2");
   }
 
   /** Parts of a family are additive until the entire ban is removed. */
@@ -39,7 +39,9 @@ public final class ClientboundBanUpdate extends BinaryPacket<Clientbound> {
   }
 
   private void set(long revision, Ban ban) {
-    if (revision <= 0) throw new IllegalArgumentException("Invalid ban revision");
+    if (revision <= 0) {
+      throw new IllegalArgumentException("Invalid ban revision");
+    }
     ban.requirePublicIdentities();
     this.revision = revision;
     this.ban = ban;

@@ -22,14 +22,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** A batch of active bans recorded during a connection outage. The connection supplies the license. */
 public final class ServerboundPlayerBanUpload extends AttestedBinaryPacket<Serverbound> {
   public static final int MAX_PLAYERS = Ban.MAX_PLAYERS;
 
   private List<Ban> bans;
 
   public ServerboundPlayerBanUpload() {
-    super(Direction.SERVERBOUND, "PLAYER_BAN_UPLOAD", "1");
+    super(Direction.SERVERBOUND, "PLAYER_BAN_UPLOAD", "2");
   }
 
   public ServerboundPlayerBanUpload(List<Ban> bans) {

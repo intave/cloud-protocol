@@ -29,6 +29,11 @@ public final class ServerboundBroadcast extends AttestedJsonPacket<Serverbound> 
 	private TextComponent message = new TextComponent();
 	private final List<String> requiredPermissions = new ArrayList<>();
 
+	@Override
+	public boolean flushImmediately() {
+		return true;
+	}
+
 	public ServerboundBroadcast() {
 		super(Direction.SERVERBOUND, "BROADCAST", "1");
 	}

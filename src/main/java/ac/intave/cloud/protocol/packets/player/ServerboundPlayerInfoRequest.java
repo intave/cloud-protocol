@@ -34,6 +34,11 @@ public final class ServerboundPlayerInfoRequest extends AttestedJsonPacket<Serve
   private long targetId;
   private long sessionId;
 
+  @Override
+  public boolean flushImmediately() {
+    return true;
+  }
+
   public ServerboundPlayerInfoRequest() {
     super(Direction.SERVERBOUND, "PLAYER_INFO_REQUEST", "1");
   }

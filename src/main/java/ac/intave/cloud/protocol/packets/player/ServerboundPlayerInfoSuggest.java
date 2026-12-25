@@ -25,6 +25,11 @@ public final class ServerboundPlayerInfoSuggest extends JsonPacket<Serverbound> 
   private UUID requestUuid;
   private String prefix;
 
+  @Override
+  public boolean flushImmediately() {
+    return true;
+  }
+
   public ServerboundPlayerInfoSuggest() {
     super(Direction.SERVERBOUND, "PLAYER_INFO_SUGGEST", "1");
   }

@@ -52,8 +52,11 @@ public final class PacketCodec extends ByteToMessageCodec<Packet<?>> {
 		// Encode first so the urgent packet follows every earlier write in the same batch.
 		if (message instanceof Packet && ((Packet<?>) message).flushImmediately()) {
 			ChannelHandlerContext batch = context.pipeline().context(Batching.class);
-			if (batch != null) ((Batching) batch.handler()).flushNow(batch);
-			else context.flush();
+			if (batch != null) {
+				((Batching) batch.handler()).flushNow(batch);
+			} else {
+				context.flush();
+			}
 		}
 	}
 

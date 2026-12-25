@@ -26,6 +26,7 @@ import java.util.Set;
 public final class ClientboundMessageChannels extends JsonPacket<Clientbound> {
   private long playerId;
   private Set<String> active = Collections.emptySet();
+  private boolean immediate;
 
   public ClientboundMessageChannels() {
     super(Direction.CLIENTBOUND, "MESSAGE_CHANNELS", "1");
@@ -35,6 +36,16 @@ public final class ClientboundMessageChannels extends JsonPacket<Clientbound> {
     this();
     this.playerId = playerId;
     this.active = Collections.unmodifiableSet(new LinkedHashSet<>(active));
+  }
+
+  public ClientboundMessageChannels(long playerId, Set<String> active, boolean immediate) {
+    this(playerId, active);
+    this.immediate = immediate;
+  }
+
+  @Override
+  public boolean flushImmediately() {
+    return immediate;
   }
 
   @Override

@@ -19,10 +19,14 @@ import com.google.gson.stream.JsonWriter;
 
 import java.io.IOException;
 
-/** Only a live player ID assigned by this connection can start a ban. */
 public final class ServerboundPlayerBan extends AttestedJsonPacket<Serverbound> {
   private long playerId;
   private int durationSeconds;
+
+  @Override
+  public boolean flushImmediately() {
+    return true;
+  }
 
   public ServerboundPlayerBan() {
     super(Direction.SERVERBOUND, "PLAYER_BAN", "1");

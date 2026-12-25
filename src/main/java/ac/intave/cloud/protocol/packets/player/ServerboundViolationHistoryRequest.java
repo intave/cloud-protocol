@@ -24,6 +24,11 @@ public final class ServerboundViolationHistoryRequest extends AttestedJsonPacket
 	private long playerId;
 	private UUID requestUuid;
 
+	@Override
+	public boolean flushImmediately() {
+		return true;
+	}
+
 	public ServerboundViolationHistoryRequest() {
 		super(Direction.SERVERBOUND, "VIOLATION_HISTORY_REQUEST", "1");
 	}

@@ -28,6 +28,11 @@ public final class ServerboundICER extends AttestedJsonPacket<Serverbound> {
 	private String check;
 	private String threshold;
 
+	@Override
+	public boolean flushImmediately() {
+		return true;
+	}
+
 	public ServerboundICER() {
 		super(Direction.SERVERBOUND, "ICER", "1");
 	}

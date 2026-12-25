@@ -25,6 +25,7 @@ import java.util.UUID;
 
 public final class ClientboundConfirmAttestations extends BinaryPacket<Clientbound> {
 	private List<UUID> receivedRequests = new ArrayList<>();
+	private boolean immediate;
 
 	public ClientboundConfirmAttestations() {
 		super(Direction.CLIENTBOUND, "CONFIRM_ATTESTATIONS", "1");
@@ -37,6 +38,16 @@ public final class ClientboundConfirmAttestations extends BinaryPacket<Clientbou
 	public ClientboundConfirmAttestations(Collection<UUID> receivedRequests) {
 		this();
 		this.receivedRequests.addAll(receivedRequests);
+	}
+
+	public ClientboundConfirmAttestations(Collection<UUID> receivedRequests, boolean immediate) {
+		this(receivedRequests);
+		this.immediate = immediate;
+	}
+
+	@Override
+	public boolean flushImmediately() {
+		return immediate;
 	}
 
 	@Override

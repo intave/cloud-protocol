@@ -28,6 +28,7 @@ import java.util.List;
 public final class ClientboundSendMessage extends JsonPacket<Clientbound> {
 	private long playerId;
 	private final List<TextComponent> lines = new ArrayList<>();
+	private boolean immediate;
 
 	public ClientboundSendMessage() {
 		super(Direction.CLIENTBOUND, "PLAYER_CHAT", "1");
@@ -37,6 +38,16 @@ public final class ClientboundSendMessage extends JsonPacket<Clientbound> {
 		this();
 		this.playerId = playerId;
 		this.lines.addAll(Arrays.asList(components));
+	}
+
+	public ClientboundSendMessage(long playerId, boolean immediate, TextComponent... components) {
+		this(playerId, components);
+		this.immediate = immediate;
+	}
+
+	@Override
+	public boolean flushImmediately() {
+		return immediate;
 	}
 
 	@Override

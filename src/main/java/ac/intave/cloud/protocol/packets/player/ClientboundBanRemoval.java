@@ -39,7 +39,9 @@ public final class ClientboundBanRemoval extends BinaryPacket<Clientbound> {
   }
 
   private void set(long revision, UUID id) {
-    if (revision <= 0 || id == null) throw new IllegalArgumentException("Invalid ban removal");
+    if (revision <= 0 || id == null) {
+      throw new IllegalArgumentException("Invalid ban removal");
+    }
     this.revision = revision;
     this.id = id;
   }

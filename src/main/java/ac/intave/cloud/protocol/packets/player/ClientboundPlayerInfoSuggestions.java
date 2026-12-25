@@ -27,6 +27,11 @@ public final class ClientboundPlayerInfoSuggestions extends JsonPacket<Clientbou
   private UUID requestUuid;
   private List<String> names = new ArrayList<>();
 
+  @Override
+  public boolean flushImmediately() {
+    return true;
+  }
+
   public ClientboundPlayerInfoSuggestions() {
     super(Direction.CLIENTBOUND, "PLAYER_INFO_SUGGESTIONS", "1");
   }

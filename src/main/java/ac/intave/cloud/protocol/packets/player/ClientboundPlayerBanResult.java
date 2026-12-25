@@ -47,8 +47,13 @@ public final class ClientboundPlayerBanResult extends BinaryPacket<Clientbound> 
   private Ban ban;
   private String target;
 
+  @Override
+  public boolean flushImmediately() {
+    return true;
+  }
+
   public ClientboundPlayerBanResult() {
-    super(Direction.CLIENTBOUND, "PLAYER_BAN_RESULT", "2");
+    super(Direction.CLIENTBOUND, "PLAYER_BAN_RESULT", "3");
   }
 
   public ClientboundPlayerBanResult(Status status) {

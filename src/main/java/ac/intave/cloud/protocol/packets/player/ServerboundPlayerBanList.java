@@ -20,6 +20,11 @@ import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
 
 public final class ServerboundPlayerBanList extends AttestedJsonPacket<Serverbound> {
+  @Override
+  public boolean flushImmediately() {
+    return true;
+  }
+
   public ServerboundPlayerBanList() {
     super(Direction.SERVERBOUND, "PLAYER_BAN_LIST", "1");
   }

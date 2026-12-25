@@ -34,7 +34,7 @@ public final class ClientboundBanSnapshot extends BinaryPacket<Clientbound> {
   }
 
   public ClientboundBanSnapshot() {
-    super(Direction.CLIENTBOUND, "BAN_SNAPSHOT", "1");
+    super(Direction.CLIENTBOUND, "BAN_SNAPSHOT", "2");
   }
 
   public ClientboundBanSnapshot(long revision, int part, boolean last, List<Ban> bans) {
@@ -50,7 +50,9 @@ public final class ClientboundBanSnapshot extends BinaryPacket<Clientbound> {
     for (Ban ban : bans) {
       ban.requirePublicIdentities();
       count += ban.players().size();
-      if (count > Ban.MAX_PLAYERS) throw new IllegalArgumentException("Oversized ban snapshot");
+      if (count > Ban.MAX_PLAYERS) {
+        throw new IllegalArgumentException("Oversized ban snapshot");
+      }
     }
     this.revision = revision;
     this.part = part;
@@ -70,7 +72,9 @@ public final class ClientboundBanSnapshot extends BinaryPacket<Clientbound> {
       out.writeInt(part);
       out.writeBoolean(last);
       out.writeShort(bans.size());
-      for (Ban ban : bans) ban.serialize(out);
+      for (Ban ban : bans) {
+        ban.serialize(out);
+      }
     } catch (IOException e) {
       throw new IllegalStateException(e);
     }
@@ -83,7 +87,9 @@ public final class ClientboundBanSnapshot extends BinaryPacket<Clientbound> {
       int part = in.readInt();
       boolean last = in.readBoolean();
       int count = in.readUnsignedShort();
-      if (count > Ban.MAX_PLAYERS) throw new IllegalArgumentException("Oversized ban snapshot");
+      if (count > Ban.MAX_PLAYERS) {
+        throw new IllegalArgumentException("Oversized ban snapshot");
+      }
       List<Ban> bans = new ArrayList<>(count);
       int remaining = Ban.MAX_PLAYERS;
       for (int i = 0; i < count; i++) {

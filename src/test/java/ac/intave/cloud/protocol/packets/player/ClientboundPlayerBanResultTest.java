@@ -43,17 +43,21 @@ final class ClientboundPlayerBanResultTest extends PacketSerializationTest {
       out.writeShort(2);
       writeUuid(out, PLAYER_UUID);
       out.writeUTF("Alice");
+      out.writeUTF("de_DE");
       out.writeByte(0);
       writeUuid(out, REQUEST_UUID);
       out.writeUTF("Bob");
+      out.writeUTF("");
       out.writeByte(0);
     });
-    return fixture(CLIENTBOUND, "PLAYER_BAN_RESULT", "2", BINARY, data, packet -> {
+    return fixture(CLIENTBOUND, "PLAYER_BAN_RESULT", "3", BINARY, data, packet -> {
       ClientboundPlayerBanResult result = (ClientboundPlayerBanResult) packet;
       assertEquals(Status.LISTED, result.status());
       assertEquals(TRANSMISSION_ID, result.ban().id());
       assertEquals(1900000000000L, result.ban().expiresAtMillis());
       assertEquals(Arrays.asList(alice, bob), result.ban().players());
+      assertEquals("de_DE", result.ban().language(alice.id()));
+      assertNull(result.ban().language(bob.id()));
       assertNull(result.target());
     });
   }

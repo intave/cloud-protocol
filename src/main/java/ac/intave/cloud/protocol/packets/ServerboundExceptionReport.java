@@ -35,6 +35,7 @@ public final class ServerboundExceptionReport extends AttestedJsonPacket<Serverb
   private int count = 1;
   private long firstOccurrence;
   private long lastOccurrence;
+  private boolean simulated;
 
   public ServerboundExceptionReport() {
     super(SERVERBOUND, "EXCEPTION_REPORT", "1");
@@ -64,6 +65,15 @@ public final class ServerboundExceptionReport extends AttestedJsonPacket<Serverb
     );
   }
 
+  public void markSimulated() {
+    simulated = true;
+  }
+
+  @Override
+  public boolean flushImmediately() {
+    return simulated;
+  }
+
   private void setReport(
     String exceptionClass, String message, String stackTrace, int count, long firstOccurrence, long lastOccurrence
   ) {
@@ -91,6 +101,9 @@ public final class ServerboundExceptionReport extends AttestedJsonPacket<Serverb
       writer.name("count").value(count);
       writer.name("firstOccurrence").value(firstOccurrence);
       writer.name("lastOccurrence").value(lastOccurrence);
+      if (simulated) {
+        writer.name("simulated").value(true);
+      }
       writer.endObject();
     } catch (IOException e) {
       throw new IllegalStateException("Unable to serialize exception report packet", e);
@@ -106,6 +119,7 @@ public final class ServerboundExceptionReport extends AttestedJsonPacket<Serverb
       int count = 1;
       long firstOccurrence = 0;
       long lastOccurrence = 0;
+      simulated = false;
       reader.beginObject();
       while (reader.hasNext()) {
         switch (reader.nextName()) {
@@ -131,6 +145,9 @@ public final class ServerboundExceptionReport extends AttestedJsonPacket<Serverb
             break;
           case "lastOccurrence":
             lastOccurrence = reader.nextLong();
+            break;
+          case "simulated":
+            simulated = reader.nextBoolean();
             break;
           default:
             reader.skipValue();

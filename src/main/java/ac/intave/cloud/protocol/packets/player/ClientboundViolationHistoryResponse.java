@@ -28,6 +28,11 @@ public final class ClientboundViolationHistoryResponse extends JsonPacket<Client
 	private List<ViolationHistorySession> sessions = new ArrayList<>();
 	private UUID requestUuid;
 
+	@Override
+	public boolean flushImmediately() {
+		return true;
+	}
+
 	public ClientboundViolationHistoryResponse() {
 		super(Direction.CLIENTBOUND, "VIOLATION_HISTORY_RESPONSE", "1");
 	}

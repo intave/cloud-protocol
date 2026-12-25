@@ -23,6 +23,11 @@ import java.io.IOException;
 public final class ServerboundPlayerUnban extends AttestedJsonPacket<Serverbound> {
   private String target;
 
+  @Override
+  public boolean flushImmediately() {
+    return true;
+  }
+
   public ServerboundPlayerUnban() {
     super(Direction.SERVERBOUND, "PLAYER_UNBAN", "1");
   }
