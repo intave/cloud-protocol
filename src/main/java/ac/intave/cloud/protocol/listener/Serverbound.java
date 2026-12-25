@@ -37,6 +37,10 @@ import ac.intave.cloud.protocol.packets.player.ServerboundPlayerPermissions;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlaytime;
 import ac.intave.cloud.protocol.packets.player.ServerboundRequestPlaytime;
 import ac.intave.cloud.protocol.packets.player.ServerboundSetPlayerVersion;
+import ac.intave.cloud.protocol.packets.player.ServerboundPlayerBan;
+import ac.intave.cloud.protocol.packets.player.ServerboundPlayerBanList;
+import ac.intave.cloud.protocol.packets.player.ServerboundPlayerBanUpload;
+import ac.intave.cloud.protocol.packets.player.ServerboundPlayerUnban;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlayerInfoRequest;
 import ac.intave.cloud.protocol.packets.player.ServerboundPlayerInfoSuggest;
 import ac.intave.cloud.protocol.packets.player.ServerboundViolationHistoryRequest;
@@ -78,6 +82,14 @@ public interface Serverbound extends PacketListener {
       onPlaytime((ServerboundPlaytime) packet);
     } else if (packet instanceof ServerboundRequestPlaytime) {
       onRequestPlaytime((ServerboundRequestPlaytime) packet);
+    } else if (packet instanceof ServerboundPlayerBan) {
+      onPlayerBan((ServerboundPlayerBan) packet);
+    } else if (packet instanceof ServerboundPlayerUnban) {
+      onPlayerUnban((ServerboundPlayerUnban) packet);
+    } else if (packet instanceof ServerboundPlayerBanList) {
+      onPlayerBanList((ServerboundPlayerBanList) packet);
+    } else if (packet instanceof ServerboundPlayerBanUpload) {
+      onPlayerBanUpload((ServerboundPlayerBanUpload) packet);
     } else if (packet instanceof ServerboundPlayerInfoRequest) {
       onPlayerInfoRequest((ServerboundPlayerInfoRequest) packet);
     } else if (packet instanceof ServerboundPlayerInfoSuggest) {
@@ -175,6 +187,18 @@ public interface Serverbound extends PacketListener {
 
   default void onRequestPlaytime(ServerboundRequestPlaytime packet) {
 
+  }
+
+  default void onPlayerBan(ServerboundPlayerBan packet) {
+  }
+
+  default void onPlayerUnban(ServerboundPlayerUnban packet) {
+  }
+
+  default void onPlayerBanList(ServerboundPlayerBanList packet) {
+  }
+
+  default void onPlayerBanUpload(ServerboundPlayerBanUpload packet) {
   }
 
   default void onPlayerInfoRequest(ServerboundPlayerInfoRequest packet) {
